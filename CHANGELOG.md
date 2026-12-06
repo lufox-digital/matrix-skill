@@ -13,7 +13,7 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ### Added
 
-- The matrix-administration safety guide states four server behaviours: `make_room_admin` can answer 429 after it has written the power-level change, another user's entry at your own level or above cannot be changed or removed (403), erasing works on an already deactivated account, and a room's admins are only the users at PL 100 or above (plus the creators in room version 12) who are joined and not deactivated.
+- The matrix-administration safety guide states four server behaviours: `make_room_admin` can answer 429 after it has written the power-level change, another user's entry at your own level or above cannot be changed or removed (403), erasing works on an already deactivated account, and a room's admins are only the users at PL 100 or above (plus the creators in room version 12) who are joined and, for a local user, not deactivated; the admin API cannot read a remote user's account status, so a `join` membership is the only check there.
 
 ### Changed
 
