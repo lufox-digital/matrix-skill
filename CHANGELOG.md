@@ -9,6 +9,22 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-06
+
+### Added
+
+- The matrix-administration safety guide states four server behaviours: `make_room_admin` can answer 429 after it has written the power-level change, another user's entry at your own level or above cannot be changed or removed (403), erasing works on an already deactivated account, and a room's admins are only the users at PL 100 or above (plus the creators in room version 12) who are joined and, for a local user, not deactivated; the admin API cannot read a remote user's account status, so a `join` membership is the only check there.
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The company name in licence files, copyright and SPDX lines, package metadata and the README is now Lufox Digital GmbH (formerly Netresearch DTT GmbH), with links to <https://www.lufox.de/>. Package names and repository URLs are unchanged.
+- The Python scripts and tests pass the `ty` type checker, which the shared validate workflow and a new pre-commit hook run. Each file that imports from its own directory names that directory in its inline script metadata (`[tool.ty.environment] root`), because both skills ship a package named `_lib`.
+
+### Fixed
+
+- `.claude-plugin/plugin.json` no longer carries the `support` key, which is no Claude Code manifest field. The claude.ai marketplace import stripped it with a warning.
+
 ## [6.0.1] - 2026-11-28
 
 ### Fixed
@@ -552,7 +568,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.0.1...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.1.0...HEAD
+[6.1.0]: https://github.com/netresearch/matrix-skill/compare/v6.0.1...v6.1.0
 [6.0.1]: https://github.com/netresearch/matrix-skill/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/netresearch/matrix-skill/compare/v5.0.0...v6.0.0
 [5.0.0]: https://github.com/netresearch/matrix-skill/compare/v4.4.2...v5.0.0

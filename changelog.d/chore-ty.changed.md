@@ -1,1 +1,0 @@
-- The Python scripts and tests pass the `ty` type checker, which the shared validate workflow and a new pre-commit hook run. Each file that imports from its own directory names that directory in its inline script metadata (`[tool.ty.environment] root`), because both skills ship a package named `_lib`.
