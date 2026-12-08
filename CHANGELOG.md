@@ -18,7 +18,7 @@ For the canonical narrative version of each release (rewritten after CI publishe
 ### Changed
 
 - References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
-- The company name in licence files, copyright and SPDX lines, package metadata and the README is now Lufox Digital GmbH (formerly Netresearch DTT GmbH), with links to <https://www.lufox.de/>. Package names and repository URLs are unchanged.
+- The company name in licence files, copyright and SPDX lines, package metadata and the README is now Lufox Digital GmbH (formerly Netresearch DTT GmbH), with links to <https://www.lufox.de/>. Package names are unchanged, and the repository URLs in the plugin manifests and the Composer metadata name the renamed organisation `lufox-digital`.
 - The Python scripts and tests pass the `ty` type checker, which the shared validate workflow and a new pre-commit hook run. Each file that imports from its own directory names that directory in its inline script metadata (`[tool.ty.environment] root`), because both skills ship a package named `_lib`.
 
 ### Fixed
