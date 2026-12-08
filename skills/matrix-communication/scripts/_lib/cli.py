@@ -4,7 +4,7 @@
 """Find, download and run the matrix-e2ee-cli binary.
 
 Stdlib only. The E2EE scripts of this skill are thin wrappers around
-netresearch/matrix-e2ee-cli (Rust, matrix-sdk). This module supplies the binary:
+lufox-digital/matrix-e2ee-cli (Rust, matrix-sdk). This module supplies the binary:
 
 - ``MATRIX_E2EE_CLI=<path>`` uses that binary as it is: no download and no
   hash check (tests, a local or debug build).
