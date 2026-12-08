@@ -9,6 +9,12 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.1.1] - 2026-12-08
+
+### Changed
+
+- The pinned matrix-e2ee-cli release in `_lib/cli_release.json` and `Build/Scripts/pin-cli-release.py` names the renamed organisation `lufox-digital`; the binary download no longer depends on GitHub's redirect from the old `netresearch` URL.
+
 ## [6.1.0] - 2026-12-06
 
 ### Added
@@ -568,7 +574,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.1.0...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.1.1...HEAD
+[6.1.1]: https://github.com/netresearch/matrix-skill/compare/v6.1.0...v6.1.1
 [6.1.0]: https://github.com/netresearch/matrix-skill/compare/v6.0.1...v6.1.0
 [6.0.1]: https://github.com/netresearch/matrix-skill/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/netresearch/matrix-skill/compare/v5.0.0...v6.0.0
