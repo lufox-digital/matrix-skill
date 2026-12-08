@@ -1,5 +1,5 @@
 {
-  "repository": "netresearch/matrix-e2ee-cli",
+  "repository": "lufox-digital/matrix-e2ee-cli",
   "version": "0.4.0",
   "assets": {
     "matrix-e2ee-cli-aarch64-apple-darwin": "f84e84584c462282b6e5dbf8f21fa85f523b1ae93d7602c8d9c940a0dcbea75d",

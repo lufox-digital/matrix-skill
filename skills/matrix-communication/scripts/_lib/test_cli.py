@@ -259,7 +259,7 @@ class PinScriptTests(unittest.TestCase):
     def test_a_complete_sums_file_pins_every_asset(self):
         built = pin.build_pin(pin.parse_sums(self.sums()), "v0.3.0")
         self.assertEqual(built["version"], "0.3.0")
-        self.assertEqual(built["repository"], "netresearch/matrix-e2ee-cli")
+        self.assertEqual(built["repository"], "lufox-digital/matrix-e2ee-cli")
         self.assertEqual(set(built["assets"]), set(cli.PLATFORM_ASSETS.values()))
 
     def test_a_missing_asset_is_refused(self):

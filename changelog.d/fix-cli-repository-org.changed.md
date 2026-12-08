@@ -1,0 +1,1 @@
+- The pinned matrix-e2ee-cli release in `_lib/cli_release.json` and `Build/Scripts/pin-cli-release.py` names the renamed organisation `lufox-digital`; the binary download no longer depends on GitHub's redirect from the old `netresearch` URL.

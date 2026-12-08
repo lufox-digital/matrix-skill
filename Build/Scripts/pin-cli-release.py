@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "skills" / "matrix-communication" / "scripts"
 DEFAULT_OUTPUT = SCRIPTS / "_lib" / "cli_release.json"
-REPOSITORY = "netresearch/matrix-e2ee-cli"
+REPOSITORY = "lufox-digital/matrix-e2ee-cli"
 
 sys.path.insert(0, str(SCRIPTS))
 from _lib.cli import PLATFORM_ASSETS
