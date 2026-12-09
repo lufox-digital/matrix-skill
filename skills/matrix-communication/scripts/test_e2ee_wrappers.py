@@ -314,6 +314,20 @@ class TranslationTests(WrapperTestCase):
             ["react", "--list", "--", "!r:e", "$e"],
         )
 
+    def test_react_list_all_senders(self):
+        self.assertTranslates(
+            "matrix-react.py",
+            ["!r:e", "$e", "--list", "--all-senders", "--json"],
+            ["react", "--list", "--all-senders", "--json", "--", "!r:e", "$e"],
+        )
+
+    def test_react_all_senders_without_list_is_refused(self):
+        self.assertRefused(
+            "matrix-react.py",
+            ["!r:e", "$e", "✅", "--all-senders"],
+            "--all-senders needs --list",
+        )
+
     def test_react_list_with_emoji_or_no_emoji_is_refused(self):
         self.assertRefused(
             "matrix-react.py", ["!r:e", "$e", "✅", "--list"], "--list takes no EMOJI"

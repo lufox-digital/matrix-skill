@@ -58,7 +58,7 @@ when changing semantics here, keep them in sync:
 |-------|---------|----------|
 | ▶️ | Actively working NOW | Set on the claim message; REDACT it when work stops — a lingering ▶️ reads as "still busy" |
 | ✅ | Done/Complete | Mark task as finished |
-| 🩹 | Fix handed over | MR/PR provided, work stopped, the team has to review |
+| 🩹 | Patch provided | A patch, hotfix or solution is provided; the acute problem is solved for now |
 | ⏳ | Waiting/queued | Nobody actively on it (NOT "in progress" — that is ▶️) |
 | 🚀 | Deployed/Shipped | Indicate release |
 | ❌ | Attempt failed | Distinct from 👎 (declining) and ↩️ (questions) |
@@ -80,15 +80,15 @@ these messages, so an agent that works on a ticket reacts to its notification:
 | Emoji | Meaning |
 |-------|---------|
 | ▶️ | An agent is working on the ticket right now |
-| 🩹 | MR/PR provided, the agent stopped, the team has to review |
+| 🩹 | A patch, hotfix or solution is provided: the acute problem is solved for now |
 | ✅ | Done: the ticket is in QA, Resolved or Closed |
 | 🤖 | An agent works or worked on this ticket. Here it is NOT a read-receipt |
 
 The same reactions go on every other automated notification whose symptom an
 agent works on: a failed build or deploy, a dependency-bot warning, an
 application error forwarded by a webhook. ✅ there means the symptom is
-resolved or explained with no change needed; 🩹 means a fix waits for review
-or merge; ▶️ means the agent is still on it, for example while a rollout runs.
+resolved or explained with no change needed; 🩹 means a patch, hotfix or
+solution is in place and the acute problem is solved for now; ▶️ means the agent is still on it, for example while a rollout runs.
 Rule 4 compares with the current state of the symptom instead of a ticket
 status: a build that fails again loses ✅. An agent that stops without a fix
 or an explanation, for example while it waits for information, removes ▶️
@@ -104,14 +104,16 @@ Rules:
    removes the account's own reactions with the old ones. The script finds
    those reactions on the server, so no reaction id is needed. It sends the
    new status first, and it does not send a status the account already set.
-3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 at the MR/PR
-   handover, swap to ✅ when the ticket goes to QA or is resolved.
+3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 once a patch,
+   hotfix or solution is provided and the acute problem is solved for now,
+   swap to ✅ when the ticket goes to QA or is resolved.
 4. Before reporting the work done, compare each status you set with the
    ticket's live status. A person can move the ticket after you: a ticket
    someone reopened loses ✅ (`--remove`) and carries no status until one
    applies again, such as ▶️ when work on it resumes. 🤖 stays. This is the
    one state without a status reaction. `--list` shows what the account has
-   set on a notification.
+   set on a notification; `--list --all-senders` shows every member's
+   reactions, so an agent sees whether somebody else already set a status.
 5. React only on a notification the team still sees. When a ticket's
    notification has scrolled far back in the room, nobody reads its
    reactions anymore, so skip it rather than search for it: a reaction
@@ -122,10 +124,11 @@ Rules:
 R=skills/matrix-communication/scripts/matrix-react.py
 uv run $R ROOM '$eventId' "▶️" --replace "🩹" "✅"   # claim
 uv run $R ROOM '$eventId' "🤖"
-uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # MR/PR handed over
+uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # patch/hotfix provided
 uv run $R ROOM '$eventId' "✅" --replace "▶️" "🩹"   # QA / resolved
 uv run $R ROOM '$eventId' "▶️" --remove               # take one back
 uv run $R ROOM '$eventId' --list                      # what this account has set
+uv run $R ROOM '$eventId' --list --all-senders        # every member's reactions
 ```
 
 Pass the room ID (`!…:server`) when you have it. A room name is resolved by

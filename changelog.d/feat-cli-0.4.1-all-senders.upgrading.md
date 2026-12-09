@@ -1,0 +1,1 @@
+- A `matrix-watchd.py` started with matrix-e2ee-cli 0.4.0 ignores `--all-senders`; `matrix-react.py --list --all-senders` then stops and asks for a daemon restart instead of listing only your own reactions. Run `matrix-watchd.py --stop` and `--start` after the upgrade
