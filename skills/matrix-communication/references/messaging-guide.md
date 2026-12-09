@@ -100,22 +100,25 @@ only an error message, match its text and the time the symptom occurred.
 
 Rules:
 
-1. Set exactly ONE of ▶️, 🩹 or ✅ per notification, and always 🤖 next to it.
-   Rule 4 names the one state without a status.
+1. Set at most ONE of ▶️, 🩹 or ✅ per notification, and always 🤖 next to it.
+   When none of the three applies, the notification carries no status (rules 3
+   and 4).
 2. Change the status with ONE call: `--replace` sets the new status and
    removes the account's own reactions with the old ones. The script finds
    those reactions on the server, so no reaction id is needed. It sends the
    new status first, and it does not send a status the account already set.
 3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 once a patch,
    hotfix or solution is provided and the acute problem is solved for now,
-   swap to ✅ when the ticket goes to QA or is resolved.
+   swap to ✅ when the ticket goes to QA or is resolved. An agent that stops
+   while none of the three applies, for example because its MR or PR waits for
+   review or it waits for information, removes ▶️ (`--remove`) and sets no
+   status; 🤖 stays.
 4. Before reporting the work done, compare each status you set with the
    ticket's live status. A person can move the ticket after you: a ticket
    someone reopened loses ✅ (`--remove`) and carries no status until one
-   applies again, such as ▶️ when work on it resumes. 🤖 stays. This is the
-   one state without a status reaction. `--list` shows what the account has
-   set on a notification; `--list --all-senders --json` shows every member's
-   reactions, so an agent sees whether somebody else already set a status.
+   applies again, such as ▶️ when work on it resumes. 🤖 stays. `--list` shows
+   what the account has set on a notification; `--list --all-senders --json`
+   shows every member's reactions, so an agent sees whether somebody else already set a status.
    Read its `undecryptable` count too: above 0, an empty list does not
    mean that nobody reacted.
 5. React only on a notification the team still sees. When a ticket's

@@ -103,7 +103,8 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' --list --all-
 sender, key and reaction event id, separated by tabs; the count of
 annotations this device cannot decrypt goes to stderr as a note. With
 `--json` it prints
-`{"reactions": [{"sender", "key", "event_id"}], "undecryptable": N}`. N counts
+`{"reactions": [{"sender": "@bob:example.org", "key": "▶️", "event_id": "$r1"}], "undecryptable": 0}`;
+the last field, N, counts
 the annotations this device cannot decrypt; they may be reactions too, so an
 empty list with N above 0 does not mean that nobody reacted. It needs
 matrix-e2ee-cli 0.4.1: a `matrix-watchd.py` started from an older version
