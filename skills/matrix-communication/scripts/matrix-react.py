@@ -8,7 +8,7 @@
 # [tool.ty.environment]
 # root = ["."]
 # ///
-"""React to a Matrix message: add, remove, swap or list your own reactions.
+"""React to a Matrix message: add, remove, swap or list reactions (own, or with --all-senders every member's).
 
 Runs `matrix-e2ee-cli react` (see _lib/cli.py for how the binary is found).
 
@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument(
         "--list",
         action="store_true",
-        help="List own reactions on the event; changes nothing",
+        help="List own reactions on the event (with --all-senders: every member's); changes nothing",
     )
     parser.add_argument(
         "--all-senders",
@@ -97,6 +97,8 @@ def translate(args):
         raise Unsupported("EMOJI is required unless --list is given")
     if args.all_senders and not args.list:
         raise Unsupported("--all-senders needs --list")
+    if args.quiet and args.list:
+        raise Unsupported("--quiet has no effect with --list")
     cli = ["react"]
     for flag in (
         "remove",

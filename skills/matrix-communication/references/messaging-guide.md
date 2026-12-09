@@ -87,8 +87,10 @@ these messages, so an agent that works on a ticket reacts to its notification:
 The same reactions go on every other automated notification whose symptom an
 agent works on: a failed build or deploy, a dependency-bot warning, an
 application error forwarded by a webhook. ✅ there means the symptom is
-resolved or explained with no change needed; 🩹 means a patch, hotfix or
-solution is in place and the acute problem is solved for now; ▶️ means the agent is still on it, for example while a rollout runs.
+resolved for good or explained with no change needed; 🩹 means a patch,
+hotfix or workaround is in place and the acute problem is solved for now,
+while a permanent fix is still open; ▶️ means the agent is still on it, for
+example while a rollout runs.
 Rule 4 compares with the current state of the symptom instead of a ticket
 status: a build that fails again loses ✅. An agent that stops without a fix
 or an explanation, for example while it waits for information, removes ▶️
@@ -112,8 +114,10 @@ Rules:
    someone reopened loses ✅ (`--remove`) and carries no status until one
    applies again, such as ▶️ when work on it resumes. 🤖 stays. This is the
    one state without a status reaction. `--list` shows what the account has
-   set on a notification; `--list --all-senders` shows every member's
+   set on a notification; `--list --all-senders --json` shows every member's
    reactions, so an agent sees whether somebody else already set a status.
+   Read its `undecryptable` count too: above 0, an empty list does not
+   mean that nobody reacted.
 5. React only on a notification the team still sees. When a ticket's
    notification has scrolled far back in the room, nobody reads its
    reactions anymore, so skip it rather than search for it: a reaction

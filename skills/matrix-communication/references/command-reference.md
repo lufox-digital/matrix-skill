@@ -100,7 +100,9 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' --list --all-
 ```
 
 `--list --all-senders` prints one line per live reaction of any member:
-sender, key and reaction event id, separated by tabs. With `--json` it prints
+sender, key and reaction event id, separated by tabs; the count of
+annotations this device cannot decrypt goes to stderr as a note. With
+`--json` it prints
 `{"reactions": [{"sender", "key", "event_id"}], "undecryptable": N}`. N counts
 the annotations this device cannot decrypt; they may be reactions too, so an
 empty list with N above 0 does not mean that nobody reacted. It needs
