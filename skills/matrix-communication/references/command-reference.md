@@ -105,8 +105,8 @@ annotations this device cannot decrypt goes to stderr as a note. With
 `--json` it prints
 `{"reactions": [{"sender": "@bob:example.org", "key": "▶️", "event_id": "$r1"}], "undecryptable": 0}`;
 the last field, N, counts
-the annotations this device cannot decrypt; they may be reactions too, so an
-empty list with N above 0 does not mean that nobody reacted. It needs
+the annotations this device cannot decrypt; they may be reactions too, so with
+N above 0 any reaction can be missing from the list, empty or not. It needs
 matrix-e2ee-cli 0.4.1: a `matrix-watchd.py` started from an older version
 ignores the flag, and the command then stops and asks for a daemon restart
 instead of listing only your own reactions.

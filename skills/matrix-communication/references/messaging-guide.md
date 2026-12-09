@@ -119,8 +119,9 @@ Rules:
    applies again, such as ▶️ when work on it resumes. 🤖 stays. `--list` shows
    what the account has set on a notification; `--list --all-senders --json`
    shows every member's reactions, so an agent sees whether somebody else already set a status.
-   Read its `undecryptable` count too: above 0, an empty list does not
-   mean that nobody reacted.
+   Read its `undecryptable` count too: above 0, any reaction can be missing
+   from the list, also when the list is not empty, so the absence of a
+   status in it proves nothing.
 5. React only on a notification the team still sees. When a ticket's
    notification has scrolled far back in the room, nobody reads its
    reactions anymore, so skip it rather than search for it: a reaction
