@@ -82,6 +82,7 @@ these messages, so an agent that works on a ticket reacts to its notification:
 | ▶️ | An agent is working on the ticket right now |
 | 🩹 | MR/PR provided, the agent stopped, the team has to review |
 | ✅ | Done: the ticket is in QA, Resolved or Closed |
+| ❌ | Closed without work: a duplicate, rejected, won't do |
 | 🤖 | An agent works or worked on this ticket. Here it is NOT a read-receipt |
 
 The same reactions go on every other automated notification whose symptom an
@@ -98,14 +99,16 @@ only an error message, match its text and the time the symptom occurred.
 
 Rules:
 
-1. Set exactly ONE of ▶️, 🩹 or ✅ per notification, and always 🤖 next to it.
+1. Set exactly ONE of ▶️, 🩹, ✅ or ❌ per notification, and always 🤖 next to it.
    Rule 4 names the one state without a status.
 2. Change the status with ONE call: `--replace` sets the new status and
    removes the account's own reactions with the old ones. The script finds
    those reactions on the server, so no reaction id is needed. It sends the
    new status first, and it does not send a status the account already set.
 3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 at the MR/PR
-   handover, swap to ✅ when the ticket goes to QA or is resolved.
+   handover, swap to ✅ when the ticket goes to QA or is resolved. A ticket
+   closed without work, for example as a duplicate of another ticket, gets ❌
+   instead of ✅, so the room does not read it as done work.
 4. Before reporting the work done, compare each status you set with the
    ticket's live status. A person can move the ticket after you: a ticket
    someone reopened loses ✅ (`--remove`) and carries no status until one
@@ -124,6 +127,7 @@ uv run $R ROOM '$eventId' "▶️" --replace "🩹" "✅"   # claim
 uv run $R ROOM '$eventId' "🤖"
 uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # MR/PR handed over
 uv run $R ROOM '$eventId' "✅" --replace "▶️" "🩹"   # QA / resolved
+uv run $R ROOM '$eventId' "❌" --replace "▶️" "🩹" "✅"   # closed without work
 uv run $R ROOM '$eventId' "▶️" --remove               # take one back
 uv run $R ROOM '$eventId' --list                      # what this account has set
 ```
