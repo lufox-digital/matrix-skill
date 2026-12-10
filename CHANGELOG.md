@@ -22,7 +22,7 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ### Changed
 
-- The pinned matrix-e2ee-cli is 0.4.1 (`_lib/cli_release.json`), which adds `react --list --all-senders`, restores the room keys of left rooms in `backup-restore` and releases its lock files explicitly (https://github.com/lufox-digital/matrix-e2ee-cli/releases/tag/v0.4.1) ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+- The pinned matrix-e2ee-cli is 0.4.1 (`skills/matrix-communication/scripts/_lib/cli_release.json`), which adds `react --list --all-senders`, restores the room keys of left rooms in `backup-restore` and releases its lock files explicitly (https://github.com/lufox-digital/matrix-e2ee-cli/releases/tag/v0.4.1) ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
 - `SKILL.md` and `references/messaging-guide.md`: 🩹 means that a patch, hotfix or solution is provided and the acute problem is solved for now, not that an MR or PR waits for review. When none of ▶️, 🩹 and ✅ applies, for example while an MR or PR waits for review, the agent removes ▶️ and sets no status ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
 
 ## [6.1.1] - 2026-12-08
