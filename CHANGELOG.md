@@ -9,6 +9,22 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.2.0] - 2026-12-10
+
+### Upgrading from 6.1
+
+- A `matrix-watchd.py` started with matrix-e2ee-cli 0.4.0 ignores `--all-senders`; `matrix-react.py --list --all-senders` then stops and asks for a daemon restart instead of listing only your own reactions. Run `matrix-watchd.py --stop` and `--start` after the upgrade ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+- A 🩹 set before this release can mean "MR or PR waits for review", on a ticket notification as well as on a failed build, deploy or other symptom notification. Check each such 🩹 of your account that the team still sees against the live ticket or the current symptom, and remove it if the problem is not solved yet. A 🩹 another member set before this release, as `--list --all-senders` now shows, can carry the old meaning too: check the ticket or symptom before you read it as "solved for now" ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+
+### Added
+
+- `matrix-react.py ROOM EVENT_ID --list --all-senders` lists every member's reactions on an event: sender, emoji and reaction event id per line, or `{"reactions": [...], "undecryptable": N}` with `--json`, where N counts annotations the device cannot decrypt, which may be reactions too. An agent can now see whether somebody else already set a status reaction on a ticket notification. Needs matrix-e2ee-cli 0.4.1 (https://github.com/lufox-digital/matrix-e2ee-cli/releases/tag/v0.4.1) ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+
+### Changed
+
+- The pinned matrix-e2ee-cli is 0.4.1 (`_lib/cli_release.json`), which adds `react --list --all-senders`, restores the room keys of left rooms in `backup-restore` and releases its lock files explicitly (https://github.com/lufox-digital/matrix-e2ee-cli/releases/tag/v0.4.1) ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+- `SKILL.md` and `references/messaging-guide.md`: 🩹 means that a patch, hotfix or solution is provided and the acute problem is solved for now, not that an MR or PR waits for review. When none of ▶️, 🩹 and ✅ applies, for example while an MR or PR waits for review, the agent removes ▶️ and sets no status ([#253](https://github.com/lufox-digital/matrix-skill/pull/253))
+
 ## [6.1.1] - 2026-12-08
 
 ### Changed
@@ -574,7 +590,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.1.1...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.2.0...HEAD
+[6.2.0]: https://github.com/netresearch/matrix-skill/compare/v6.1.1...v6.2.0
 [6.1.1]: https://github.com/netresearch/matrix-skill/compare/v6.1.0...v6.1.1
 [6.1.0]: https://github.com/netresearch/matrix-skill/compare/v6.0.1...v6.1.0
 [6.0.1]: https://github.com/netresearch/matrix-skill/compare/v6.0.0...v6.0.1
