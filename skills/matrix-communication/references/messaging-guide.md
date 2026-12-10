@@ -58,7 +58,7 @@ when changing semantics here, keep them in sync:
 |-------|---------|----------|
 | ▶️ | Actively working NOW | Set on the claim message; REDACT it when work stops — a lingering ▶️ reads as "still busy" |
 | ✅ | Done/Complete | Mark task as finished |
-| 🩹 | Fix handed over | MR/PR provided, work stopped, the team has to review |
+| 🩹 | Patch provided | A patch, hotfix or solution is provided; the acute problem is solved for now |
 | ⏳ | Waiting/queued | Nobody actively on it (NOT "in progress" — that is ▶️) |
 | 🚀 | Deployed/Shipped | Indicate release |
 | ❌ | Attempt failed | Distinct from 👎 (declining) and ↩️ (questions) |
@@ -80,15 +80,17 @@ these messages, so an agent that works on a ticket reacts to its notification:
 | Emoji | Meaning |
 |-------|---------|
 | ▶️ | An agent is working on the ticket right now |
-| 🩹 | MR/PR provided, the agent stopped, the team has to review |
+| 🩹 | A patch, hotfix or solution is provided: the acute problem is solved for now |
 | ✅ | Done: the ticket is in QA, Resolved or Closed |
 | 🤖 | An agent works or worked on this ticket. Here it is NOT a read-receipt |
 
 The same reactions go on every other automated notification whose symptom an
 agent works on: a failed build or deploy, a dependency-bot warning, an
 application error forwarded by a webhook. ✅ there means the symptom is
-resolved or explained with no change needed; 🩹 means a fix waits for review
-or merge; ▶️ means the agent is still on it, for example while a rollout runs.
+resolved for good or explained with no change needed; 🩹 means a patch,
+hotfix or workaround is in place and the acute problem is solved for now,
+while a permanent fix is still open; ▶️ means the agent is still on it, for
+example while a rollout runs.
 Rule 4 compares with the current state of the symptom instead of a ticket
 status: a build that fails again loses ✅. An agent that stops without a fix
 or an explanation, for example while it waits for information, removes ▶️
@@ -98,20 +100,28 @@ only an error message, match its text and the time the symptom occurred.
 
 Rules:
 
-1. Set exactly ONE of ▶️, 🩹 or ✅ per notification, and always 🤖 next to it.
-   Rule 4 names the one state without a status.
+1. Set at most ONE of ▶️, 🩹 or ✅ per notification, and always 🤖 next to it.
+   When none of the three applies, the notification carries no status (rules 3
+   and 4).
 2. Change the status with ONE call: `--replace` sets the new status and
    removes the account's own reactions with the old ones. The script finds
    those reactions on the server, so no reaction id is needed. It sends the
    new status first, and it does not send a status the account already set.
-3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 at the MR/PR
-   handover, swap to ✅ when the ticket goes to QA or is resolved.
+3. Set ▶️ + 🤖 when the agent claims the ticket, swap to 🩹 once a patch,
+   hotfix or solution is provided and the acute problem is solved for now,
+   swap to ✅ when the ticket goes to QA or is resolved. An agent that stops
+   while none of the three applies, for example because its MR or PR waits for
+   review or it waits for information, removes ▶️ (`--remove`) and sets no
+   status; 🤖 stays.
 4. Before reporting the work done, compare each status you set with the
    ticket's live status. A person can move the ticket after you: a ticket
    someone reopened loses ✅ (`--remove`) and carries no status until one
-   applies again, such as ▶️ when work on it resumes. 🤖 stays. This is the
-   one state without a status reaction. `--list` shows what the account has
-   set on a notification.
+   applies again, such as ▶️ when work on it resumes. 🤖 stays. `--list` shows
+   what the account has set on a notification; `--list --all-senders --json`
+   shows every member's reactions, so an agent sees whether somebody else already set a status.
+   Read its `undecryptable` count too: above 0, any reaction can be missing
+   from the list, also when the list is not empty, so the absence of a
+   status in it proves nothing.
 5. React only on a notification the team still sees. When a ticket's
    notification has scrolled far back in the room, nobody reads its
    reactions anymore, so skip it rather than search for it: a reaction
@@ -122,10 +132,11 @@ Rules:
 R=skills/matrix-communication/scripts/matrix-react.py
 uv run $R ROOM '$eventId' "▶️" --replace "🩹" "✅"   # claim
 uv run $R ROOM '$eventId' "🤖"
-uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # MR/PR handed over
+uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # patch/hotfix provided
 uv run $R ROOM '$eventId' "✅" --replace "▶️" "🩹"   # QA / resolved
 uv run $R ROOM '$eventId' "▶️" --remove               # take one back
 uv run $R ROOM '$eventId' --list                      # what this account has set
+uv run $R ROOM '$eventId' --list --all-senders        # every member's reactions
 ```
 
 Pass the room ID (`!…:server`) when you have it. A room name is resolved by

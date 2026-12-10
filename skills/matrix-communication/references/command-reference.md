@@ -96,7 +96,20 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' "▶️" "�
 uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' "✅" --replace "▶️" "🩹"
 uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' "▶️" --remove
 uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' --list   # own reactions, changes nothing
+uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-react.py ROOM '$eventId' --list --all-senders [--json]   # every member's reactions
 ```
+
+`--list --all-senders` prints one line per live reaction of any member:
+sender, key and reaction event id, separated by tabs; the count of
+annotations this device cannot decrypt goes to stderr as a note. With
+`--json` it prints
+`{"reactions": [{"sender": "@bob:example.org", "key": "▶️", "event_id": "$r1"}], "undecryptable": 0}`;
+the last field, N, counts
+the annotations this device cannot decrypt; they may be reactions too, so with
+N above 0 any reaction can be missing from the list, empty or not. It needs
+matrix-e2ee-cli 0.4.1: a `matrix-watchd.py` started from an older version
+ignores the flag, and the command then stops and asks for a daemon restart
+instead of listing only your own reactions.
 
 `--json` output carries `format` and `formatted_body` next to `body` when the
 event has them. `body` is only the plain-text fallback and can differ from what

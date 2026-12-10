@@ -8,21 +8,24 @@
 # [tool.ty.environment]
 # root = ["."]
 # ///
-"""React to a Matrix message: add, remove, swap or list your own reactions.
+"""React to a Matrix message: add, remove, swap or list reactions (own, or with --all-senders every member's).
 
 Runs `matrix-e2ee-cli react` (see _lib/cli.py for how the binary is found).
 
 Usage:
     matrix-react.py ROOM EVENT_ID EMOJI [EMOJI ...] [--replace OLD ...]
     matrix-react.py ROOM EVENT_ID EMOJI [EMOJI ...] --remove
-    matrix-react.py ROOM EVENT_ID --list
+    matrix-react.py ROOM EVENT_ID --list [--all-senders]
 
 Several EMOJI are set in one call, in the order given. --replace is a status
 swap: set EMOJI, then remove this account's own reactions with any of OLD on
 the same event (after the last EMOJI). The account's own reactions are looked
 up on the server, so no reaction id is needed. Prints "Reacted with … to …" and
 "Event ID: $…" per EMOJI (--quiet: the ids alone, --json: JSON); --list prints
-"EMOJI<TAB>reaction event id" per own reaction.
+"EMOJI<TAB>reaction event id" per own reaction; --list --all-senders prints
+"SENDER<TAB>EMOJI<TAB>reaction event id" per reaction of any member (--json:
+{"reactions": [...], "undecryptable": N}, where N counts annotations this
+device cannot decrypt, which may be reactions too).
 
 Reactions are sent unencrypted, also in an encrypted room, so
 --trust-unverified-devices shares no key; it is accepted for old callers.
@@ -67,7 +70,12 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument(
         "--list",
         action="store_true",
-        help="List own reactions on the event; changes nothing",
+        help="List own reactions on the event (with --all-senders: every member's); changes nothing",
+    )
+    parser.add_argument(
+        "--all-senders",
+        action="store_true",
+        help="With --list: list every member's reactions (sender, key, event id)",
     )
     parser.add_argument(
         "--trust-unverified-devices",
@@ -87,8 +95,19 @@ def translate(args):
         raise Unsupported("--list takes no EMOJI")
     if not args.list and not args.emoji:
         raise Unsupported("EMOJI is required unless --list is given")
+    if args.all_senders and not args.list:
+        raise Unsupported("--all-senders needs --list")
+    if args.quiet and args.list:
+        raise Unsupported("--quiet has no effect with --list")
     cli = ["react"]
-    for flag in ("remove", "list", "trust_unverified_devices", "json", "quiet"):
+    for flag in (
+        "remove",
+        "list",
+        "all_senders",
+        "trust_unverified_devices",
+        "json",
+        "quiet",
+    ):
         if getattr(args, flag):
             cli.append("--" + flag.replace("_", "-"))
     if args.replace:
