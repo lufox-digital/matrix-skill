@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
-
 <!-- Managed by agent: keep sections and order; edit content, not structure. Last updated: 2026-04-26 -->
 
 # Matrix Skill
 
 **Precedence:** the **closest `AGENTS.md` / `SKILL.md`** to the files you're changing wins. Each skill under `skills/` has its own `SKILL.md` that is authoritative for that skill — read it first.
+
+**ADRs:** no dedicated directory. The [design index](docs/specs/index.md#design) lists [ADR-001 on room-read selection](docs/specs/2026-12-02-room-read-selection.md) and [ADR-002 on individual bot events](docs/specs/2026-12-02-bot-event-grouping.md) alongside other specifications.
 
 ## Index of scoped AGENTS.md
 
@@ -45,7 +46,6 @@ All scripts live in `skills/matrix-communication/scripts/`. Use `uv run` unless 
 
 ```bash
 C=skills/matrix-communication/scripts
-
 # Send (always prefer E2EE) — plain | --thread | --reply | --emote | --notice | --no-prefix | --to '@user:server' (direct chat, replaces ROOM)
 set +H && uv run $C/matrix-send-e2ee.py ROOM "message"
 # unattended automation (m.notice — no auto-reply loops; mutex with --emote):
