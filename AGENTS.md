@@ -7,6 +7,8 @@
 
 **Precedence:** the **closest `AGENTS.md` / `SKILL.md`** to the files you're changing wins. Each skill under `skills/` has its own `SKILL.md` that is authoritative for that skill — read it first.
 
+**ADRs:** yes — [docs/specs/](docs/specs/) holds the decision records listed in the [design index](docs/specs/index.md#design).
+
 ## Index of scoped AGENTS.md
 
 The skills below each ship their own `SKILL.md` (read it before editing any file in that directory):
