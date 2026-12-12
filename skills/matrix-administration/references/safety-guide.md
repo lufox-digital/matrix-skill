@@ -12,8 +12,8 @@ Before any state-changing command:
 1. **Confirm the homeserver URL** in `~/.config/matrix/config.json` — the wrong host with the right script wipes the wrong server.
 2. **Confirm the user/room/space ID** you typed. Matrix IDs are similar; copy/paste them and read them back.
 3. **Run any read-only script first** to verify the target exists:
-   - `uv run …/synapse-user-rooms.py '@user:server'`
-   - `uv run …/synapse-room-member-flow.py '!room:server'`
+   - `PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/synapse-user-rooms.py" '@user:server'`
+   - `PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/synapse-room-member-flow.py" '!room:server'`
 4. For destructive operations, **dry-run by hand**: print the planned action to stdout (`echo`, `python3 -c 'print(…)'`) and ask the operator to confirm before invoking the script.
 
 ## Per-script risks

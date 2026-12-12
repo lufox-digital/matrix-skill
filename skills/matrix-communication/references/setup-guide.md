@@ -11,14 +11,14 @@ Before using E2EE features, check dependencies:
 
 ```bash
 # Run health check (checks all dependencies)
-uv run skills/matrix-communication/scripts/matrix-doctor.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py"
 
 # Auto-install missing dependencies
-uv run skills/matrix-communication/scripts/matrix-doctor.py --install
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py" --install
 
 # Skip the homeserver call (air-gapped / CI): the token row then reads
 # 'not verified' instead of OK, and the summary says so
-uv run skills/matrix-communication/scripts/matrix-doctor.py --offline
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py" --offline
 ```
 
 The `token` row asks the homeserver (`GET /_matrix/client/v3/account/whoami`)
@@ -109,12 +109,12 @@ chmod 600 ~/.config/matrix/config.json
 
 **Option A: Environment variable (recommended for agents)**
 ```bash
-MATRIX_PASSWORD="USER_PASSWORD" uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="USER_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 ```
 
 **Option B: Interactive prompt (recommended for users)**
 ```bash
-uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 # Script will securely prompt for password
 ```
 
@@ -148,8 +148,8 @@ removing it logs nothing out.
 ### Step 7: Verify setup
 
 ```bash
-uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py --status
-uv run skills/matrix-communication/scripts/matrix-rooms.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py" --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-rooms.py"
 ```
 
 ### Step 8: Set up key backup recovery (optional)
@@ -158,11 +158,11 @@ To decrypt old messages sent before your device was created, restore keys from s
 
 ```bash
 # Check if backup exists
-uv run skills/matrix-communication/scripts/matrix-key-backup.py --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --status
 
 # Restore with recovery key (from Element → Settings → Security → "Show Recovery Key");
 # the script prompts for it, or reads MATRIX_RECOVERY_KEY
-uv run skills/matrix-communication/scripts/matrix-key-backup.py --import-keys
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys
 ```
 
 ## Element labels for instructions to people
@@ -240,13 +240,13 @@ If your password contains special characters (`!`, `$`, `\`, etc.), bash may man
 ```bash
 # WRONG - bash corrupts passwords with special characters, and the
 # argument is refused anyway (visible in the process list)
-uv run .../matrix-e2ee-setup.py "MyPass!word"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py" "MyPass!word"
 
 # CORRECT - use environment variable (recommended)
-MATRIX_PASSWORD="MyPass!word" uv run .../matrix-e2ee-setup.py
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="MyPass!word" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 
 # CORRECT - use interactive prompt
-uv run .../matrix-e2ee-setup.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 ```
 
 **E2EE scripts fail with `no matrix-e2ee-cli release for …`:** there is no release
@@ -263,11 +263,11 @@ Bash history expansion treats `!` specially, which can corrupt messages and pass
 
 ```bash
 # MOST RELIABLE - disable history expansion
-set +H && uv run .../matrix-send-e2ee.py "#room:server" "Done!"
+set +H && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#room:server" "Done!"
 
 # Single quotes work for simple messages
-uv run .../matrix-send-e2ee.py "#room:server" 'Done!'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#room:server" 'Done!'
 
 # For passwords, use environment variable
-MATRIX_PASSWORD="MyP@ss!word" uv run .../matrix-e2ee-setup.py
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="MyP@ss!word" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 ```

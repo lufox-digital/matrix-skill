@@ -8,8 +8,8 @@
 ## Local one-shot
 
 ```bash
-uv run skills/matrix-administration/scripts/synapse-fetch-rooms.py
-uv run skills/matrix-administration/scripts/synapse-graph.py --space '!home:server'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/synapse-fetch-rooms.py"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/synapse-graph.py" --space '!home:server'
 xdg-open rooms.svg
 ```
 
@@ -41,9 +41,9 @@ RUN --mount=type=secret,id=matrix_token \
 }
 EOF
 
-RUN uv run scripts/synapse-fetch-rooms.py
-RUN LANGUAGE=en uv run scripts/synapse-graph.py && mv rooms.svg rooms.en.svg
-RUN LANGUAGE=de uv run scripts/synapse-graph.py && mv rooms.svg rooms.de.svg
+RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-fetch-rooms.py
+RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && export LANGUAGE=en && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-graph.py && mv rooms.svg rooms.en.svg
+RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && export LANGUAGE=de && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-graph.py && mv rooms.svg rooms.de.svg
 
 # Runtime: any tiny static-file server
 FROM ghcr.io/thedevminertv/gostatic:1.5.2

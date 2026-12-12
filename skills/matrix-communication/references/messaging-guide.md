@@ -14,7 +14,7 @@ Default -- use for most communication.
 Like IRC `/me` -- displays as action. Use `--emote` flag.
 ```bash
 # Appears as: "* username is deploying to production"
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#ops:matrix.org" "is deploying to production" --emote
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#ops:matrix.org" "is deploying to production" --emote
 ```
 **When to use:** Status updates, actions, presence indicators.
 
@@ -22,7 +22,7 @@ uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#ops:matrix.org"
 Bot-flagged. Clients render `m.notice` visually distinct (usually muted) and **other bots are forbidden from auto-replying** to it — this prevents bot-on-bot loops. Use `--notice` flag (mutually exclusive with `--emote`).
 ```bash
 # Unattended automation: release announcement from CI
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#releases:example.com" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#releases:example.com" \
     "📦 Release: jira-skill v3.12.0 — progressive-disclosure refactor" --notice
 ```
 **When to use:** Release announcements, CI summaries, scheduled digests, alert pings — anything posted unattended without a human reviewing first. For agent-on-behalf-of-human posts where a reply would be welcome, leave it as the default `m.text`.
@@ -30,14 +30,14 @@ uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#releases:exampl
 ### Thread Replies
 Reply in a thread to keep discussions organized. Use `--thread` with root event ID.
 ```bash
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#dev:matrix.org" "Update: tests passing" --thread '$rootEventId'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#dev:matrix.org" "Update: tests passing" --thread '$rootEventId'
 ```
 **When to use:** Ongoing updates, multi-step processes, avoiding main room clutter.
 
 ### Direct Replies
 Reply to a specific message. Use `--reply` with event ID.
 ```bash
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#team:matrix.org" "Agreed, let's proceed" --reply '$eventId'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#team:matrix.org" "Agreed, let's proceed" --reply '$eventId'
 ```
 
 ## Reactions
@@ -45,8 +45,8 @@ uv run skills/matrix-communication/scripts/matrix-send-e2ee.py "#team:matrix.org
 Add emoji reactions to indicate status without new messages.
 
 ```bash
-uv run skills/matrix-communication/scripts/matrix-react.py "#ops:matrix.org" '$eventId' "checkmark"
-uv run skills/matrix-communication/scripts/matrix-react.py "#dev:matrix.org" '$eventId' "thumbs-up"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-react.py" "#ops:matrix.org" '$eventId' "checkmark"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-react.py" "#dev:matrix.org" '$eventId' "thumbs-up"
 ```
 
 ### Common Reaction Patterns
@@ -129,14 +129,14 @@ Rules:
    notification is not in the room at all.
 
 ```bash
-R=skills/matrix-communication/scripts/matrix-react.py
-uv run $R ROOM '$eventId' "▶️" --replace "🩹" "✅"   # claim
-uv run $R ROOM '$eventId' "🤖"
-uv run $R ROOM '$eventId' "🩹" --replace "▶️" "✅"   # patch/hotfix provided
-uv run $R ROOM '$eventId' "✅" --replace "▶️" "🩹"   # QA / resolved
-uv run $R ROOM '$eventId' "▶️" --remove               # take one back
-uv run $R ROOM '$eventId' --list                      # what this account has set
-uv run $R ROOM '$eventId' --list --all-senders        # every member's reactions
+R="${CLAUDE_SKILL_DIR}/scripts/matrix-react.py"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' "▶️" --replace "🩹" "✅"   # claim
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' "🤖"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' "🩹" --replace "▶️" "✅"   # patch/hotfix provided
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' "✅" --replace "▶️" "🩹"   # QA / resolved
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' "▶️" --remove               # take one back
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' --list                      # what this account has set
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "$R" ROOM '$eventId' --list --all-senders        # every member's reactions
 ```
 
 Pass the room ID (`!…:server`) when you have it. A room name is resolved by
@@ -152,7 +152,7 @@ on opening it; a notification that is not in it falls under rule 5 and gets
 no reaction, so a deeper search is not needed:
 
 ```bash
-uv run skills/matrix-communication/scripts/matrix-read-e2ee.py ROOM --limit 50 --json
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py" ROOM --limit 50 --json
 ```
 
 ## Visual Effects (Element Clients)
@@ -206,7 +206,7 @@ URLs are automatically shortened:
 
 ### Deployment notification with Jira link
 ```bash
-uv run .../matrix-send-e2ee.py "#ops:matrix.org" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#ops:matrix.org" \
   "**Deployed** to production
 
 https://jira.example.com/browse/PROJ-123
@@ -217,7 +217,7 @@ https://jira.example.com/browse/PROJ-123
 
 ### Status update with mentions
 ```bash
-uv run .../matrix-send-e2ee.py "#dev:matrix.org" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#dev:matrix.org" \
   "**Done**: API refactoring complete
 
 @lead:matrix.org ready for review
@@ -227,7 +227,7 @@ See #code-review:matrix.org for PR discussion"
 
 ### Share code snippet
 ```bash
-uv run .../matrix-send-e2ee.py "#dev:matrix.org" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#dev:matrix.org" \
   "Fix for the auth bug:
 
 \`\`\`python
@@ -239,20 +239,20 @@ def validate_token(token):
 ### Server maintenance with status updates
 ```bash
 # 1. Announce (save event ID from output)
-uv run .../matrix-send-e2ee.py "#ops:matrix.org" "Starting server maintenance..."
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#ops:matrix.org" "Starting server maintenance..."
 # Output: Event ID: $abc123
 
 # 2. Update status via reaction
-uv run .../matrix-react.py "#ops:matrix.org" '$abc123' "checkmark"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-react.py" "#ops:matrix.org" '$abc123' "checkmark"
 
 # 3. Or add thread update
-uv run .../matrix-send-e2ee.py "#ops:matrix.org" "Maintenance complete" --thread '$abc123'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#ops:matrix.org" "Maintenance complete" --thread '$abc123'
 ```
 
 ### Check room before sending
 ```bash
-uv run .../matrix-rooms.py | grep -i ops
-uv run .../matrix-send-e2ee.py "#ops-team:matrix.org" "Message here"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-rooms.py" | grep -i ops
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#ops-team:matrix.org" "Message here"
 ```
 
 ## When to Use Each Feature
@@ -306,7 +306,7 @@ Reactions are `m.reaction` events that reference a target event via `relates_to`
 The account's own reactions on one event, as emoji and reaction event ID:
 
 ```bash
-uv run skills/matrix-communication/scripts/matrix-react.py ROOM '$eventId' --list [--json]
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-react.py" ROOM '$eventId' --list [--json]
 ```
 
 Every sender's reactions on one event come from
@@ -330,11 +330,11 @@ never reached `bjoern.marten`. What notifies a modern client is `m.mentions`
 (MSC3952).
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py ROOM \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py ROOM \
   "bjoern.marten, schaust du drauf?" --mention '@bjoern.marten:server'
 
 # everyone in the room
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py ROOM "Wartung 22:00" --mention-room
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py ROOM "Wartung 22:00" --mention-room
 ```
 
 `--mention` is repeatable and does two things:

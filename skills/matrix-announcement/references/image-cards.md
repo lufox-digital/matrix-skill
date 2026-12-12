@@ -66,7 +66,7 @@ curl -s -X PUT \
 #    ${CLAUDE_SKILL_DIR} is substituted by Claude Code to the active skill's
 #    directory; the matrix-communication scripts live one directory up.
 #    Do NOT quote it — it is a literal substitution, not a shell variable.
-uv run ${CLAUDE_SKILL_DIR}/../matrix-communication/scripts/matrix-send-e2ee.py "$ROOM" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/../matrix-communication/scripts/matrix-send-e2ee.py "$ROOM" \
   '**Install:** `/install-plugin https://github.com/lufox-digital/github-release-skill`'
 ```
 

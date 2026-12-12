@@ -23,17 +23,17 @@ ROOM='!abc123:server'
 BOT='@hookshot:server'
 
 # 1. Invite the bridge bot
-uv run scripts/matrix-invite.py "$ROOM" "$BOT"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-invite.py" "$ROOM" "$BOT"
 
 # 2. Promote it — hookshot refuses to configure a bridge without moderator+
-uv run scripts/matrix-power-level.py "$ROOM" --set "$BOT" 50
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-power-level.py" "$ROOM" --set "$BOT" 50
 
 # 3. Ask it to create the webhook (name is free text, liveDuration optional e.g. 30d)
-set +H && uv run scripts/matrix-send-e2ee.py "$ROOM" "!hookshot webhook lsb-tickets" --no-prefix
+set +H && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "$ROOM" "!hookshot webhook lsb-tickets" --no-prefix
 
 # 3, only for a bridge without `encryption:` (see below): the homeserver and
 #    every later member can read this one message; the webhook URL is never in it
-set +H && uv run scripts/matrix-send-e2ee.py "$ROOM" "!hookshot webhook lsb-tickets" --no-prefix --plaintext
+set +H && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "$ROOM" "!hookshot webhook lsb-tickets" --no-prefix --plaintext
 ```
 
 Three details decide whether step 3 does anything:
@@ -79,14 +79,14 @@ The DM room has no name — find it by joined-member set, then read it:
 # IDs; only rooms whose members include the bot itself count (a room whose
 # name or alias merely contains it does not), and exactly one must, else
 # nothing is read
-ADMIN_ROOM=$(uv run scripts/matrix-rooms.py --search "$BOT" --json | python3 -c '
+ADMIN_ROOM=$(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-rooms.py" --search "$BOT" --json | python3 -c '
 import json, sys
 rooms = [r for r in json.load(sys.stdin) if sys.argv[1] in (r.get("members") or [])]
 if len(rooms) != 1:
     sys.exit(f"{len(rooms)} rooms match {sys.argv[1]}; pass the admin room ID")
 print(rooms[0]["room_id"])
 ' "$BOT") &&
-  uv run scripts/matrix-read-e2ee.py "$ADMIN_ROOM" --limit 5 --json
+  PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py" "$ADMIN_ROOM" --limit 5 --json
 ```
 
 The reply is a message like:

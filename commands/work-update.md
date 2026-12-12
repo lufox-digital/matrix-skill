@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 description: Send work summary to configured Matrix room
-allowed-tools: Bash(git:*), Bash(uv run:*), Bash(cat:*)
+allowed-tools: Bash(git:*), Bash(cat:*)
 ---
 
 # Matrix Work Update
@@ -59,9 +59,9 @@ Send a summary of recent work to a configured Matrix room.
    - Skip AskUserQuestion
    - Send immediately to configured room
 
-5. **Find skill directory** and send the message:
+5. **Send the message**:
    ```bash
-   SKILL_DIR=$(ls -td ~/.claude/plugins/cache/*/matrix-communication/*/skills/matrix-communication 2>/dev/null | head -1) && cd "$SKILL_DIR" && set +H && uv run scripts/matrix-send-e2ee.py ROOM "MESSAGE"
+   set +H && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_PLUGIN_ROOT}/skills/matrix-communication" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_PLUGIN_ROOT}/skills/matrix-communication/scripts/matrix-send-e2ee.py" ROOM "MESSAGE"
    ```
 
 Use `default_update_room` from config if available, otherwise default to `agent-work`.
