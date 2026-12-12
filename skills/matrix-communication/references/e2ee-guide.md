@@ -195,7 +195,7 @@ emoji as one JSON line with a `token` and never confirms on its own:
 
 **Step 1: start the verification in the background**
 ```bash
-PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --listen --hand-over --timeout 180 > /tmp/verify.out 2>&1 &
+: > /tmp/verify.out; PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --listen --hand-over --timeout 180 > /tmp/verify.out 2>&1 &
 ```
 (or `verify --request DEVICE --hand-over`). The person then starts the
 verification in Element from the session they sit in (Settings → Sessions →
