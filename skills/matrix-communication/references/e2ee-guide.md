@@ -21,16 +21,16 @@ Detailed guide for Matrix E2EE setup, device verification, and key management.
 # One-time setup: create dedicated E2EE device
 
 # Option 1: Environment variable (recommended - handles special chars)
-MATRIX_PASSWORD="YOUR_PASSWORD" uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="YOUR_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 
 # Option 2: Interactive prompt (secure - password not in history)
-uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 
 # Now send encrypted messages
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py '#room:server' 'Encrypted message'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" '#room:server' 'Encrypted message'
 
 # Check setup status
-uv run skills/matrix-communication/scripts/matrix-e2ee-setup.py --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py" --status
 ```
 
 **Why dedicated device?**
@@ -63,7 +63,7 @@ restore. That is disruptive on a client you actually use.
 The correct move in every case, including "I already have a token":
 
 ```bash
-MATRIX_PASSWORD="YOUR_PASSWORD" uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="YOUR_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py)
 ```
 
 No password available? Then E2EE is not set up — say so and stop. A borrowed
@@ -77,10 +77,10 @@ matrix-e2ee-cli's `session.json`.
 
 ```bash
 # First run after setup syncs keys (~2-5s)
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py '#encrypted-room:server' 'Secret message'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" '#encrypted-room:server' 'Secret message'
 
 # Subsequent runs faster (uses cached keys)
-uv run skills/matrix-communication/scripts/matrix-send-e2ee.py '#encrypted-room:server' 'Another message'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" '#encrypted-room:server' 'Another message'
 ```
 
 Every E2EE script is a thin wrapper around
@@ -140,11 +140,11 @@ Device verification marks a device as trusted and enables automatic key sharing.
 
 ```bash
 # List your devices, then name the one to verify with
-uv run skills/matrix-communication/scripts/matrix-e2ee-verify.py --list
-uv run skills/matrix-communication/scripts/matrix-e2ee-verify.py --request DEVICE_ID --timeout 180
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-verify.py" --list
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-verify.py" --request DEVICE_ID --timeout 180
 
 # Or let Element start it
-uv run skills/matrix-communication/scripts/matrix-e2ee-verify.py --listen --timeout 180
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-verify.py" --listen --timeout 180
 ```
 
 The device is no longer picked automatically: run `--list` and name it. With
@@ -163,8 +163,8 @@ output goes to `daemon.log` beside it). It is the only process that
 opens the store while it runs.
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-watchd.py --start
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-watch.py '#room:server'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-watchd.py --start
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-watch.py '#room:server'
 ```
 
 Rooms come from `watch_rooms` in the config. Alongside the logs the daemon
@@ -195,7 +195,7 @@ emoji as one JSON line with a `token` and never confirms on its own:
 
 **Step 1: start the verification in the background**
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --listen --hand-over --timeout 180 > /tmp/verify.out 2>&1 &
+: > /tmp/verify.out; PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --listen --hand-over --timeout 180 > /tmp/verify.out 2>&1 &
 ```
 (or `verify --request DEVICE --hand-over`). The person then starts the
 verification in Element from the session they sit in (Settings → Sessions →
@@ -206,7 +206,7 @@ the agent's device → Verify session).
 
 **Step 3: only after they said the emoji match:**
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --confirm TOKEN
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-cli.py verify --confirm TOKEN
 ```
 Otherwise `verify --cancel TOKEN`. TOKEN is the `token` of the line the person
 saw; it names that comparison and no other. The data directory's file system
@@ -221,10 +221,10 @@ must support hard links.
 
 ```bash
 # Read recent encrypted messages
-uv run skills/matrix-communication/scripts/matrix-read-e2ee.py '#room:server' --limit 10
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py" '#room:server' --limit 10
 
 # JSON output for programmatic analysis
-uv run skills/matrix-communication/scripts/matrix-read-e2ee.py '#room:server' --json
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py" '#room:server' --json
 ```
 
 **First run** (~2-5s) — the client syncs keys with the server.
@@ -252,10 +252,10 @@ After device verification, other devices can forward keys automatically:
 
 ```bash
 # Fetch keys for a specific room
-uv run skills/matrix-communication/scripts/matrix-fetch-keys.py ROOM --sync-time 60
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-fetch-keys.py" ROOM --sync-time 60
 
 # Extended wait for more keys
-uv run skills/matrix-communication/scripts/matrix-fetch-keys.py IT --limit 200 --sync-time 120
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-fetch-keys.py" IT --limit 200 --sync-time 120
 ```
 
 Requirements: device must be verified, other verified devices must be online.
@@ -266,13 +266,13 @@ Requirements: device must be verified, other verified devices must be online.
 
 ```bash
 # Check backup status (matrix-e2ee-cli status)
-uv run skills/matrix-communication/scripts/matrix-key-backup.py --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --status
 
 # Restore; prompts for the recovery key or the passphrase
-uv run skills/matrix-communication/scripts/matrix-key-backup.py --import-keys
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys
 
 # Non-interactive: from the environment instead of a prompt
-MATRIX_RECOVERY_KEY="..." uv run skills/matrix-communication/scripts/matrix-key-backup.py --import-keys
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_RECOVERY_KEY="..." && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys)
 ```
 
 The recovery key and passphrase are not accepted as command-line values: other local users can read those in the process list. `--allow-secret-argument` restores that for scripts that can use neither a prompt nor the environment.
@@ -287,7 +287,7 @@ The verification script supports waiting for incoming verification requests:
 
 ```bash
 # Listen for incoming verification requests (e.g., from Element)
-uv run skills/matrix-communication/scripts/matrix-e2ee-verify.py --listen --timeout 180
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-verify.py" --listen --timeout 180
 
 # The script will:
 # 1. Sync with server

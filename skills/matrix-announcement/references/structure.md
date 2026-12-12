@@ -135,7 +135,7 @@ were named remember that instead of the finding.
 `html-subset.md`:
 
 ```bash
-${CLAUDE_SKILL_DIR}/../matrix-communication/scripts/matrix-send-e2ee.py "$ROOM" "$MARKDOWN" [--notice]
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/../matrix-communication/scripts/matrix-send-e2ee.py" "$ROOM" "$MARKDOWN" [--notice]
 ```
 
 `--notice` marks automation and is exclusive of `--emote`. For a hand-crafted

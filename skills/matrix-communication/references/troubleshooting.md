@@ -7,7 +7,7 @@ What the error means and what to run. `matrix-doctor.py` decides most of these
 without guessing:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py --install
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py --install
 ```
 
 ## Errors
@@ -22,7 +22,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py --install
 | `Room not found` **on a room you are in** | the E2EE credential is dead — a rejected token yields an empty joined-rooms list, which looks like the room is gone. `matrix-doctor.py` reports `[FAIL] e2ee_setup` | `matrix-e2ee-setup.py --force` (without `--force` it keeps the dead session and only shows its state) |
 | `[Unable to decrypt]` | keys for those messages are not in this device's store | first `matrix-fetch-keys.py ROOM --sync-time 60` (asks other devices, no recovery key needed); only then `matrix-key-backup.py --recovery-key --import-keys` (prompts for the key) |
 | `signature failed` | running on a foreign device | dedicated device via `matrix-e2ee-setup.py --force` |
-| `Invalid password` | special characters eaten by the shell | `MATRIX_PASSWORD="pass" uv run …` |
+| `Invalid password` | special characters eaten by the shell | pass the password in `MATRIX_PASSWORD` (setup-guide.md, Option A) |
 | `no matrix-e2ee-cli release for …` | no release binary for this platform | build matrix-e2ee-cli yourself and set `MATRIX_E2EE_CLI` to the binary |
 | `downloaded … has SHA-256 …, but the skill pins …` | the downloaded binary is not the pinned release; it was deleted and not run | do not work around it: retry, and report it if it persists |
 | `the matrix-nio store … is in use` | the first E2EE command wants to take the old matrix-nio device over (`e2ee-guide.md`, "Moving from matrix-nio"), and a `matrix-watchd.py` or E2EE script of an older version still holds that store | stop that process (the message names the pid when the old daemon answers), then run the command again |
@@ -48,10 +48,10 @@ So the recovery is two steps, always:
 
 ```bash
 # 1. transport — and check the room is in watch_rooms, not just that the daemon runs
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-watchd.py --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-watchd.py --status
 
 # 2. the gap it was down for — this is the step that gets skipped
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py ROOM --limit 50
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py ROOM --limit 50
 ```
 
 **A running daemon is not a watched room.** Rooms come from `watch_rooms` in
@@ -89,8 +89,8 @@ and one that was never tried at all.
 Before saying a room, a token or the homeserver is unavailable:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py            # what the skill itself thinks is wrong
-uv run ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py --status
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-doctor.py            # what the skill itself thinks is wrong
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py --status
 ```
 
 `matrix-doctor.py` reads the credential the skill stores (matrix-e2ee-cli's

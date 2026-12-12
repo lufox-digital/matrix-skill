@@ -114,7 +114,9 @@ Requires [@netresearch/agent-skill-coordinator](https://github.com/lufox-digital
 
 ## Prerequisites
 
-[`uv`](https://docs.astral.sh/uv/) runs the scripts. E2EE needs nothing else: the
+[`uv`](https://docs.astral.sh/uv/) runs the scripts on Python 3.11 or later. The skill does not
+let uv download an interpreter, so install one first if none is present
+(`uv python install 3.13`). E2EE needs nothing else: the
 `*-e2ee.py` scripts run [matrix-e2ee-cli](https://github.com/lufox-digital/matrix-e2ee-cli)
 and download its release binary for Linux, macOS (x86_64 and arm64) or Windows
 (x86_64) on first use, checked against the SHA-256 pinned in the skill.
