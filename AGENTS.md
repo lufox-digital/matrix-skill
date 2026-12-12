@@ -7,7 +7,7 @@
 
 **Precedence:** the **closest `AGENTS.md` / `SKILL.md`** to the files you're changing wins. Each skill under `skills/` has its own `SKILL.md` that is authoritative for that skill — read it first.
 
-**ADRs:** yes — [docs/specs/](docs/specs/) holds the decision records listed in the [design index](docs/specs/index.md#design).
+**ADRs:** no dedicated directory. The [design index](docs/specs/index.md#design) lists [ADR-001 on room-read selection](docs/specs/2026-12-02-room-read-selection.md) and [ADR-002 on individual bot events](docs/specs/2026-12-02-bot-event-grouping.md) alongside other specifications.
 
 ## Index of scoped AGENTS.md
 
