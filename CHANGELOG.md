@@ -9,6 +9,18 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.2.1] - 2026-12-12
+
+### Security
+
+- Every documented start of a shipped Python script (`SKILL.md`, `references/`,
+  `commands/work-update.md`) now uses the two-step uv form, which finds a system
+  interpreter from the skill directory before `uv run`, so a `.venv` in the
+  session directory is no longer executed
+  ([lufox-digital/skill-repo-skill#518](https://github.com/lufox-digital/skill-repo-skill/issues/518)).
+  The `Bash(uv run …)` grants in `allowed-tools` are removed, so Claude Code asks
+  before each script start.
+
 ## [6.2.0] - 2026-12-10
 
 ### Upgrading from 6.1
@@ -590,7 +602,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.2.0...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.2.1...HEAD
+[6.2.1]: https://github.com/netresearch/matrix-skill/compare/v6.2.0...v6.2.1
 [6.2.0]: https://github.com/netresearch/matrix-skill/compare/v6.1.1...v6.2.0
 [6.1.1]: https://github.com/netresearch/matrix-skill/compare/v6.1.0...v6.1.1
 [6.1.0]: https://github.com/netresearch/matrix-skill/compare/v6.0.1...v6.1.0
