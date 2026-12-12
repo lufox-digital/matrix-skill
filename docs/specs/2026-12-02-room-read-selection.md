@@ -15,6 +15,11 @@ timestamp: 2026-12-02T00:00:00+01:00
 
 **Date:** 2026-12-02
 
+**Touches:**
+
+- `skills/matrix-communication/scripts/matrix-read-e2ee.py`
+- `skills/matrix-communication/scripts/matrix-read.py`
+
 ## Context
 
 An automatic time window, thread restriction or sender restriction could
