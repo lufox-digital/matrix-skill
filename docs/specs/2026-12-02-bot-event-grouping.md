@@ -11,7 +11,7 @@ timestamp: 2026-12-02T00:00:00+01:00
 
 # ADR-002 — Retain individual bot events in room reads
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Date:** 2026-12-02
 
