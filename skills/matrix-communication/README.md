@@ -27,7 +27,7 @@ Send and receive messages in Matrix chat rooms with full E2EE encryption support
 /plugin marketplace add lufox-digital/claude-code-marketplace
 ```
 
-Then install with `/install-plugin netresearch/matrix-skill`
+Then install with `/plugin install matrix-communication@netresearch-claude-code-marketplace`
 
 ### Option 2: Download Release
 

@@ -49,15 +49,20 @@ needed.
 ### Step 1: Check if already configured
 
 ```bash
-cat ~/.config/matrix/config.json 2>/dev/null && echo "Config exists" || echo "Not configured"
+test -s ~/.config/matrix/config.json && echo "Config exists" || echo "Not configured"
 ```
+
+Do not print the file: it can hold an admin token.
 
 ### Step 2: Gather information
 
 Ask user for:
 1. **User ID** - e.g., `@username:matrix.org` or `@username:company.com`
-2. **Matrix password** - for E2EE device creation (not stored, used once)
-3. **Bot prefix** (optional) - e.g., bot emoji to mark automated messages
+2. **Bot prefix** (optional) - e.g., bot emoji to mark automated messages
+
+Do not ask for the Matrix password. Step 5 needs it once, and there it comes from
+the user's own terminal or from a secret store. A password in the chat stays in
+the session transcript.
 
 ### Step 3: Discover homeserver URL
 
@@ -105,14 +110,20 @@ chmod 600 ~/.config/matrix/config.json
 > other client, not here. The password below is used once and not stored; it buys
 > a device that belongs to the skill alone.
 
-**Two ways to provide the password:**
+**Two ways to provide the password.** The password itself never stands in a command that an agent writes, because the command stays in the session transcript.
 
-**Option A: Environment variable (recommended for agents)**
+**Option A: Secret store (the agent runs it)**
+
+Replace `<secret store command>` with the command that prints only the password from the user's secret store, for example `vault kv get -field=password <path>`. An entry with several lines, as in `pass`, needs its first line only: `set -o pipefail; pass show <name> | head -n1`. The value goes from the store into the variable and is not printed. When the store command fails, setup does not start. When it prints nothing, setup stops because it has no password: check the path in the store, and do not ask for the password.
+
 ```bash
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="USER_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_PASSWORD="$(<secret store command>)" && export MATRIX_PASSWORD && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 ```
 
-**Option B: Interactive prompt (recommended for users)**
+**Option B: Interactive prompt (the user runs it in a terminal of their own)**
+
+Without a secret store, give the user this command with `${CLAUDE_SKILL_DIR}` replaced by the real path, because the variable does not exist in their terminal, and wait until they say that it is done.
+
 ```bash
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 # Script will securely prompt for password
@@ -134,7 +145,7 @@ device stays on the server until you remove it in Element. On a machine still
 on matrix-nio the takeover runs first, so `--force` then replaces the device
 just taken over: use it only when that device is dead or foreign too.
 
-**Why environment variable?** Avoids shell escaping issues with special characters (`!`, `$`, etc.).
+**Why a variable and not an argument?** Special characters (`!`, `$`, etc.) need no shell escaping, and the value does not appear in the process list.
 
 ### Step 6: No access token in the config
 
@@ -160,10 +171,13 @@ To decrypt old messages sent before your device was created, restore keys from s
 # Check if backup exists
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --status
 
-# Restore with recovery key (from Element → Settings → Security → "Show Recovery Key");
-# the script prompts for it, or reads MATRIX_RECOVERY_KEY
+# Restore: the user runs this in their own terminal, with the real path in place of the
+# variable, and types the recovery key at the prompt
+# (from Element → Settings → Security → "Show Recovery Key")
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys
 ```
+
+When the key is in a secret store, you can run it yourself: `e2ee-guide.md`, "Method 2", last command. Do not ask for the key in the chat.
 
 ## Element labels for instructions to people
 
@@ -242,10 +256,11 @@ If your password contains special characters (`!`, `$`, `\`, etc.), bash may man
 # argument is refused anyway (visible in the process list)
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py" "MyPass!word"
 
-# CORRECT - use environment variable (recommended)
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="MyPass!word" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
+# CORRECT - the secret store fills the variable (step 5, option A)
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_PASSWORD="$(<secret store command>)" && export MATRIX_PASSWORD && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 
-# CORRECT - use interactive prompt
+# CORRECT - the user runs the interactive prompt in their own terminal
+# (step 5, option B: with the real path in place of the variable)
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 ```
 
@@ -268,6 +283,6 @@ set +H && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --dire
 # Single quotes work for simple messages
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-send-e2ee.py" "#room:server" 'Done!'
 
-# For passwords, use environment variable
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="MyP@ss!word" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
+# For passwords, the secret store fills the variable (step 5, option A)
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_PASSWORD="$(<secret store command>)" && export MATRIX_PASSWORD && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 ```

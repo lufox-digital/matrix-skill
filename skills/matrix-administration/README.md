@@ -24,7 +24,7 @@ Operate on a Synapse Matrix homeserver via the [Synapse Admin API](https://eleme
 /plugin marketplace add lufox-digital/claude-code-marketplace
 ```
 
-Then `/install-plugin netresearch/matrix-skill`. Both `matrix-communication` and `matrix-administration` ship in the same plugin.
+Then `/plugin install matrix-communication@netresearch-claude-code-marketplace`. Both `matrix-communication` and `matrix-administration` ship in the same plugin.
 
 ### Via release download
 
@@ -37,14 +37,14 @@ Grab the [latest release](https://github.com/lufox-digital/matrix-skill/releases
 ```json
 {
   "homeserver": "https://matrix.example.com",
-  "admin_token": "syt_admin_…",
+  "admin_token_file": "admin.token",
   "room_filter": ":example.com",
   "default_space_id": "!home:example.com",
   "home_space_ids": ["!home:example.com"]
 }
 ```
 
-The token must belong to a user with **server-admin** rights (`user_type: 'admin'` on the user object). `room_filter`, `default_space_id`, and `home_space_ids` are optional — none of them ship pre-set.
+The file `admin.token` beside `config.json` holds the token. Create it with `(f="${XDG_CONFIG_HOME:-$HOME/.config}/matrix/admin.token"; rm -f "$f"; umask 077; cat > "$f")`, paste the token, press Enter, then Ctrl-D. Leave the `admin_token_file` line out when you set `MATRIX_ADMIN_TOKEN` instead. The token must belong to a user with **server-admin** rights (`user_type: 'admin'` on the user object). `room_filter`, `default_space_id`, and `home_space_ids` are optional — none of them ship pre-set.
 
 ## Usage
 

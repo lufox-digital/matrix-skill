@@ -20,6 +20,7 @@ xdg-open rooms.svg
 A common deployment is a static-file container that re-runs the snapshot+render at build time and serves the resulting SVG behind a reverse proxy. The Dockerfile below is a generic version of the upstream pipeline — drop in your own homeserver URL and reverse-proxy labels.
 
 ```dockerfile
+# syntax=docker/dockerfile:1
 # Builder: produce rooms.{en,de}.svg from a live snapshot
 FROM python:3.13-slim AS builder
 WORKDIR /app
@@ -31,17 +32,17 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /bin/uv
 
 COPY skills/matrix-administration/scripts ./scripts
 
-# admin token mounted as a build secret
-RUN --mount=type=secret,id=matrix_token \
-    mkdir -p /root/.config/matrix && \
+# config.json holds no token, because a file that a build step writes stays in the build cache
+RUN mkdir -p /root/.config/matrix && \
     cat <<EOF > /root/.config/matrix/config.json
 {
-  "homeserver": "${MATRIX_HOMESERVER:-https://matrix.example.com}",
-  "admin_token": "$(cat /run/secrets/matrix_token)"
+  "homeserver": "${MATRIX_HOMESERVER:-https://matrix.example.com}"
 }
 EOF
 
-RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-fetch-rooms.py
+# the admin token is a build secret that only this step can read
+RUN --mount=type=secret,id=matrix_token,env=MATRIX_ADMIN_TOKEN,required=true \
+    test -n "$MATRIX_ADMIN_TOKEN" && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-fetch-rooms.py
 RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && export LANGUAGE=en && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-graph.py && mv rooms.svg rooms.en.svg
 RUN PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "/app" ">=3.11") && export LANGUAGE=de && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" scripts/synapse-graph.py && mv rooms.svg rooms.de.svg
 
@@ -54,11 +55,14 @@ COPY --from=builder /app/rooms.*.svg /static/
 Build with:
 
 ```bash
-echo -n "syt_admin_…" > /tmp/token
-DOCKER_BUILDKIT=1 docker build --secret id=matrix_token,src=/tmp/token -t matrix-graph .
+# <secret store command> prints the admin token, for example `vault kv get -field=token <path>`
+(MATRIX_ADMIN_TOKEN="$(<secret store command>)" && export MATRIX_ADMIN_TOKEN &&
+  docker build --secret id=matrix_token,env=MATRIX_ADMIN_TOKEN -t matrix-graph .)
 ```
 
-Schedule a rebuild however your platform prefers (cron + `docker compose build --no-cache && up -d`, a CI pipeline on a timer, a Kubernetes CronJob …).
+Never write the token itself into a command or into a file under `/tmp`: the command stays in the shell history or the session transcript, and other users can read the file.
+
+For a scheduled rebuild (cron, a CI pipeline on a timer, a Kubernetes CronJob …), run the build command above with `--no-cache`, including the secret store command, and then restart the container. A build without the secret stops with `secret matrix_token: not found`. In a compose file, declare the secret with `environment: MATRIX_ADMIN_TOKEN` under `secrets` and list it under `build.secrets`. Never write the token into the crontab or the compose file.
 
 ## Reading the output
 

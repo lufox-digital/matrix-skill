@@ -68,6 +68,6 @@ Like `synapse-deactivate-user.py`, the script reads the room's current state, pr
 
 ## Token hygiene
 
-- The admin token is equivalent to root on the homeserver. Store it only in `~/.config/matrix/config.json` (or a secret manager that writes that file at startup).
+- The admin token is equivalent to root on the homeserver. Keep it in a secret store that fills `MATRIX_ADMIN_TOKEN` for one command, or in the file that `admin_token_file` names (mode 600).
 - Rotate it after onboarding/offboarding any user who had file-system access to a host that ran these scripts.
 - If you publish a Docker image (e.g. the graph dashboard from `room-graph-pipeline.md`), pass the token via `--secret`, never via `ENV` or build args.
