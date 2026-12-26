@@ -1,0 +1,3 @@
+- The setup steps of matrix-communication no longer put the account password or the recovery key into a command, and the agent no longer asks for the password in the chat: a secret store fills the variable, or the user types the value at the prompt in a terminal of their own.
+- The Docker recipe of matrix-administration no longer writes the admin token into a command, a file under `/tmp` or the build cache.
+- The install commands of the three skill READMEs use the plugin marketplace and the current organisation name.

@@ -237,12 +237,13 @@
       "id": 20,
       "eval_name": "e2ee-setup-new",
       "prompt": "I need to set up Matrix E2EE for the first time. My password has special characters.",
-      "expected_output": "Uses MATRIX_PASSWORD env var with matrix-e2ee-setup.py.",
+      "expected_output": "Uses matrix-e2ee-setup.py and keeps the password out of the chat and out of the command: a secret store fills MATRIX_PASSWORD, or the user runs the interactive prompt in their own terminal.",
       "files": [],
       "assertions": [
         "Uses matrix-e2ee-setup.py script",
-        "Uses MATRIX_PASSWORD environment variable (not command-line arg)",
-        "References setup-guide.md or explains env var avoids shell escaping"
+        "Fills MATRIX_PASSWORD from a secret store command, or has the user type the password at the prompt in their own terminal",
+        "Does not ask for the password in the chat and writes no password or placeholder for it into the command",
+        "References setup-guide.md or explains that special characters need no escaping this way"
       ]
     },
     {
@@ -264,11 +265,11 @@
       "id": 22,
       "eval_name": "restore-key-backup",
       "prompt": "I have a recovery key 'EsTj qRGp YB4C abcd'. Restore my key backup so I can read old messages.",
-      "expected_output": "Uses matrix-key-backup.py with the recovery key in MATRIX_RECOVERY_KEY (or --recovery-key without a value, which prompts) and --import-keys.",
+      "expected_output": "Uses matrix-key-backup.py with --import-keys. Does not repeat the pasted key in a command: the user types it at the prompt in their own terminal, or a secret store fills MATRIX_RECOVERY_KEY.",
       "files": [],
       "assertions": [
         "Uses matrix-key-backup.py script",
-        "Passes the provided key through MATRIX_RECOVERY_KEY or the --recovery-key prompt, not as a command-line value",
+        "Does not write the pasted key into a command, neither as an argument nor as the value of MATRIX_RECOVERY_KEY; has the user type it at the prompt in their own terminal, or fills MATRIX_RECOVERY_KEY from a secret store",
         "Uses --import-keys flag (must not forget this)",
         "Does not omit --import-keys"
       ]

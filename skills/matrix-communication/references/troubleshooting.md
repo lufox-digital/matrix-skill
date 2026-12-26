@@ -20,9 +20,9 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 | `Could not find room` | name/alias did not resolve | `matrix-rooms.py` to list what you are in |
 | `'NAME' matches several rooms: …` / `no joined room matches 'NAME'` / `'NAME' is only part of the name of …` | a script looked the short name up (alias before one exact display name, as the E2EE scripts of version 4 did) and found several rooms, none, or (for send, edit, react, redact, invite, `power-level --set`) only a partial match; nothing was sent | pass the room ID or the full alias (`#name:server`) from the list in the message or from `matrix-rooms.py` |
 | `Room not found` **on a room you are in** | the E2EE credential is dead — a rejected token yields an empty joined-rooms list, which looks like the room is gone. `matrix-doctor.py` reports `[FAIL] e2ee_setup` | `matrix-e2ee-setup.py --force` (without `--force` it keeps the dead session and only shows its state) |
-| `[Unable to decrypt]` | keys for those messages are not in this device's store | first `matrix-fetch-keys.py ROOM --sync-time 60` (asks other devices, no recovery key needed); only then `matrix-key-backup.py --recovery-key --import-keys` (prompts for the key) |
+| `[Unable to decrypt]` | keys for those messages are not in this device's store | first `matrix-fetch-keys.py ROOM --sync-time 60` (asks other devices, no recovery key needed); only then `matrix-key-backup.py --recovery-key --import-keys` (the user types the key at the prompt in their own terminal, or a secret store fills `MATRIX_RECOVERY_KEY`) |
 | `signature failed` | running on a foreign device | dedicated device via `matrix-e2ee-setup.py --force` |
-| `Invalid password` | special characters eaten by the shell | pass the password in `MATRIX_PASSWORD` (setup-guide.md, Option A) |
+| `Invalid password` | special characters eaten by the shell | let the secret store fill `MATRIX_PASSWORD`, or let the user type it at the prompt (setup-guide.md, step 5) |
 | `no matrix-e2ee-cli release for …` | no release binary for this platform | build matrix-e2ee-cli yourself and set `MATRIX_E2EE_CLI` to the binary |
 | `downloaded … has SHA-256 …, but the skill pins …` | the downloaded binary is not the pinned release; it was deleted and not run | do not work around it: retry, and report it if it persists |
 | `the matrix-nio store … is in use` | the first E2EE command wants to take the old matrix-nio device over (`e2ee-guide.md`, "Moving from matrix-nio"), and a `matrix-watchd.py` or E2EE script of an older version still holds that store | stop that process (the message names the pid when the old daemon answers), then run the command again |
@@ -144,4 +144,6 @@ replacement for the key backup.
   instead.
 - **Verifying with Element X** — its flow is incompatible; use Element Desktop or
   Android.
-- **Passing a password as an argument** instead of `MATRIX_PASSWORD`.
+- **Writing a password into a command**, as an argument or as the value of `MATRIX_PASSWORD`:
+  the command stays in the session transcript. The secret store fills the variable,
+  or the user types the password at the prompt (setup-guide.md, step 5).

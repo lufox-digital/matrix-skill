@@ -72,7 +72,7 @@ Each default below protects something; its flag turns it off for one command. Us
 
 - **Room keys go to verified devices only.** An encrypted send or edit into a room with unverified devices is refused and lists them (reactions go out unencrypted). Verify them (`matrix-e2ee-verify.py` for your own devices), or pass `--trust-unverified-devices` to share that one message's key with them; nothing is stored and no device is marked verified.
 - **Verification is answered for your own account's devices only.** Without a terminal, `matrix-e2ee-cli.py verify --hand-over` waits for `verify --confirm TOKEN`, which you run only after the person said the emoji match (`e2ee-guide.md`).
-- **Secrets never on the command line.** Password: `MATRIX_PASSWORD` or the prompt. Recovery key or passphrase: `--recovery-key` / `--passphrase` without a value (prompt) or `MATRIX_RECOVERY_KEY` / `MATRIX_RECOVERY_PASSPHRASE`. `--allow-secret-argument` accepts a value on argv.
+- **Secrets never on the command line.** A secret store fills `MATRIX_PASSWORD`, `MATRIX_RECOVERY_KEY` or `MATRIX_RECOVERY_PASSPHRASE`, or the user types the value at the prompt in their own terminal (`setup-guide.md`, steps 5 and 8). Never ask for one in the chat, and never write one into a command, even when the user has pasted it. `--allow-secret-argument` accepts a value on argv.
 - **A message to an encrypted room is encrypted.** `--plaintext` on `matrix-send-e2ee.py` sends that one message unencrypted, readable by the homeserver and everyone who joins later: only for a bot that cannot decrypt, such as a hookshot bridge without encryption (`hookshot-integration.md`).
 - **Downloads never replace a file.** Pass `--filename` or another `--output`.
 

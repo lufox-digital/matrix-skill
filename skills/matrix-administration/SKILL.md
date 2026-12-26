@@ -63,12 +63,16 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 ```json
 {
   "homeserver": "https://matrix.example.com",
-  "admin_token": "syt_admin_…",
+  "admin_token_file": "admin.token",
   "room_filter": ":example.com",
   "default_space_id": "!home:example.com",
   "home_space_ids": ["!home:example.com"]
 }
 ```
+
+Keep the `admin_token_file` line only when that file exists: a missing file stops the scripts, and `matrix-doctor.py` reports the configuration as broken. Leave the line out when a secret store fills `MATRIX_ADMIN_TOKEN` for one command, or when the matrix-e2ee-cli session belongs to a server admin.
+
+The user creates the file in their own terminal: run `(umask 077 && cat > ~/.config/matrix/admin.token)`, paste the token, press Enter, then Ctrl-D. Never ask for the token in the chat, never print it and never write it into a command or a file.
 
 `homeserver` is required. The token of a server admin comes from `MATRIX_ADMIN_TOKEN`, else the file named by `admin_token_file` (relative paths resolve against the config directory), else `admin_token`; with none of them set the scripts use the access token of matrix-communication's matrix-e2ee-cli session, sent to that session's homeserver, which works when that account is a server admin. `access_token` is not read. The other fields are optional. Env fallbacks: `MATRIX_USER_ID`, `MATRIX_SPACE_ID`, `LANGUAGE=en|de`, `NO_COLOR`.
 

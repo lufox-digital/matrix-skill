@@ -32,7 +32,7 @@ A Matrix room with five active bots quickly becomes unreadable when each one pos
 /plugin marketplace add lufox-digital/claude-code-marketplace
 ```
 
-Then `/install-plugin netresearch/matrix-skill`. Ships alongside `matrix-communication` and `matrix-administration`.
+Then `/plugin install matrix-communication@netresearch-claude-code-marketplace`. Ships alongside `matrix-communication` and `matrix-administration`.
 
 ### Via release download
 

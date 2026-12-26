@@ -20,10 +20,12 @@ Detailed guide for Matrix E2EE setup, device verification, and key management.
 ```bash
 # One-time setup: create dedicated E2EE device
 
-# Option 1: Environment variable (recommended - handles special chars)
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="YOUR_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
+# Option 1: a secret store fills the variable; never write the password itself
+# into the command (setup-guide.md, step 5)
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_PASSWORD="$(<secret store command>)" && export MATRIX_PASSWORD && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py")
 
-# Option 2: Interactive prompt (secure - password not in history)
+# Option 2: Interactive prompt. The user runs it in their own terminal; give it to them
+# with the real path in place of ${CLAUDE_SKILL_DIR}
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py"
 
 # Now send encrypted messages
@@ -63,10 +65,11 @@ restore. That is disruptive on a client you actually use.
 The correct move in every case, including "I already have a token":
 
 ```bash
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_PASSWORD="YOUR_PASSWORD" && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py)
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_PASSWORD="$(<secret store command>)" && export MATRIX_PASSWORD && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-e2ee-setup.py)
 ```
 
-No password available? Then E2EE is not set up — say so and stop. A borrowed
+No secret store? Then the user runs option 2 above in their own terminal and types
+the password there. No password available? Then E2EE is not set up — say so and stop. A borrowed
 token is not a workaround, it is damage to someone's running session.
 
 `matrix-doctor.py` enforces this: it asks the homeserver which device the stored
@@ -268,11 +271,13 @@ Requirements: device must be verified, other verified devices must be online.
 # Check backup status (matrix-e2ee-cli status)
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --status
 
-# Restore; prompts for the recovery key or the passphrase
+# Restore; prompts for the recovery key or the passphrase. The user runs it in their own
+# terminal; give it to them with the real path in place of ${CLAUDE_SKILL_DIR}
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys
 
-# Non-interactive: from the environment instead of a prompt
-(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && export MATRIX_RECOVERY_KEY="..." && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys)
+# Without a terminal: a secret store fills the variable. Never write the key itself into
+# the command, also when the user has pasted it
+(PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && MATRIX_RECOVERY_KEY="$(<secret store command>)" && export MATRIX_RECOVERY_KEY && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-key-backup.py" --import-keys)
 ```
 
 The recovery key and passphrase are not accepted as command-line values: other local users can read those in the process list. `--allow-secret-argument` restores that for scripts that can use neither a prompt nor the environment.
