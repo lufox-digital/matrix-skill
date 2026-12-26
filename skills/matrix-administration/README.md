@@ -44,7 +44,7 @@ Grab the [latest release](https://github.com/lufox-digital/matrix-skill/releases
 }
 ```
 
-The file `admin.token` beside `config.json` holds the token. Create it with `(umask 077 && cat > ~/.config/matrix/admin.token)`, paste the token, press Enter, then Ctrl-D. Leave the `admin_token_file` line out when you set `MATRIX_ADMIN_TOKEN` instead. The token must belong to a user with **server-admin** rights (`user_type: 'admin'` on the user object). `room_filter`, `default_space_id`, and `home_space_ids` are optional — none of them ship pre-set.
+The file `admin.token` beside `config.json` holds the token. Create it with `(f="${XDG_CONFIG_HOME:-$HOME/.config}/matrix/admin.token"; rm -f "$f"; umask 077; cat > "$f")`, paste the token, press Enter, then Ctrl-D. Leave the `admin_token_file` line out when you set `MATRIX_ADMIN_TOKEN` instead. The token must belong to a user with **server-admin** rights (`user_type: 'admin'` on the user object). `room_filter`, `default_space_id`, and `home_space_ids` are optional — none of them ship pre-set.
 
 ## Usage
 

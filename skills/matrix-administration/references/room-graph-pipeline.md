@@ -20,6 +20,7 @@ xdg-open rooms.svg
 A common deployment is a static-file container that re-runs the snapshot+render at build time and serves the resulting SVG behind a reverse proxy. The Dockerfile below is a generic version of the upstream pipeline — drop in your own homeserver URL and reverse-proxy labels.
 
 ```dockerfile
+# syntax=docker/dockerfile:1
 # Builder: produce rooms.{en,de}.svg from a live snapshot
 FROM python:3.13-slim AS builder
 WORKDIR /app

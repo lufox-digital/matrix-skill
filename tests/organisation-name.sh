@@ -12,11 +12,12 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
 org='netresearch/'
 name='[A-Za-z0-9._-]+'
-pattern="(uses|repository|repo|[A-Z_]+_REPO): *[\"']?(https://github\.com/)?${org}"
+q="[\"']?"
+pattern="(uses|repository|repo|[A-Z_]+_REPO): *${q}(https://github\.com/)?${org}"
 pattern+="|(ghcr\.io|raw\.githubusercontent\.com)/${org}"
 pattern+="|${org}${name}/\.github/workflows/${name}@"
-pattern+="|(install-plugin|marketplace add|git clone|skills add) +(https://)?(github\.com/)?${org}"
-pattern+="|(-R|--repo) +${org}|gh [a-z]+ [a-z]+ +${org}|github:${org}|org:${org%/}"
+pattern+="|(install-plugin|marketplace add|git clone|skills add) +${q}(https://)?(github\.com/)?${org}"
+pattern+="|(-R|--repo)[ =]+${q}${org}|gh [a-z]+ [a-z]+ +${q}${org}|github:${org}|org:${org%/}([^A-Za-z0-9-]|$)"
 
 hits="$(git grep -nE "$pattern" -- . ':!CHANGELOG.md' ':!docs' ':!tests' ':!*evals.json')"
 case $? in
