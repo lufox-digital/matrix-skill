@@ -9,6 +9,20 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.3.0] - 2026-12-26
+
+### Added
+
+- `matrix-send-e2ee.py --formatted-body-file FILE` sends your own HTML as `formatted_body`, encrypted like every message; the message argument is then the plain text.
+
+### Changed
+
+- The pinned matrix-e2ee-cli is 0.4.3 (`skills/matrix-communication/scripts/_lib/cli_release.json`). Restart a running `matrix-watchd.py` after the upgrade: one that was started with 0.4.1 or earlier refuses `--formatted-body-file` and still reads at most 1000 events, and one from 0.4.2 ends a long read with an error, without the events it already has, when a later request fails.
+
+### Fixed
+
+- `matrix-read-e2ee.py --limit N` and `matrix-fetch-keys.py --limit N` go on past the 1000 events that Synapse returns for one request, and warn when they stop early.
+
 ## [6.2.3] - 2026-12-24
 
 ### Changed
@@ -614,7 +628,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.2.3...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.3.0...HEAD
+[6.3.0]: https://github.com/netresearch/matrix-skill/compare/v6.2.3...v6.3.0
 [6.2.3]: https://github.com/netresearch/matrix-skill/compare/v6.2.2...v6.2.3
 [6.2.2]: https://github.com/netresearch/matrix-skill/compare/v6.2.1...v6.2.2
 [6.2.1]: https://github.com/netresearch/matrix-skill/compare/v6.2.0...v6.2.1
