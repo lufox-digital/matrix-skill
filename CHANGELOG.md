@@ -9,6 +9,14 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [6.3.1] - 2026-12-26
+
+### Security
+
+- The setup steps of matrix-communication no longer put the account password or the recovery key into a command, and the agent no longer asks for the password in the chat: a secret store fills the variable, or the user types the value at the prompt in a terminal of their own.
+- The Docker recipe of matrix-administration no longer writes the admin token into a command, a file under `/tmp` or the build cache.
+- The install commands of the three skill READMEs use the plugin marketplace and the current organisation name.
+
 ## [6.3.0] - 2026-12-26
 
 ### Added
@@ -628,7 +636,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.3.0...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.3.1...HEAD
+[6.3.1]: https://github.com/netresearch/matrix-skill/compare/v6.3.0...v6.3.1
 [6.3.0]: https://github.com/netresearch/matrix-skill/compare/v6.2.3...v6.3.0
 [6.2.3]: https://github.com/netresearch/matrix-skill/compare/v6.2.2...v6.2.3
 [6.2.2]: https://github.com/netresearch/matrix-skill/compare/v6.2.1...v6.2.2
