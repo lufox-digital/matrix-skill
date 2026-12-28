@@ -49,9 +49,7 @@ if os.environ.get("FAKE_CLI_STDERR"):
 if to_json:
     print(os.environ.get("FAKE_SENT", json.dumps({{
         "event_id": "$fake:example.org", "room_id": "!dm:e", "encrypted": True}})))
-elif os.environ.get("FAKE_CLI_STDERR"):
-    pass
-else:
+elif not os.environ.get("FAKE_CLI_STDERR"):
     print("Event ID: $fake:example.org" if sys.argv[1:2] != ["migrate-nio"] else "Migrated device DEV")
 sys.exit(int(os.environ.get("FAKE_CLI_RC", "0")))
 """

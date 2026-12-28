@@ -127,6 +127,21 @@ def take_over(binary, env) -> None:
         ) from exc
 
 
+def run_and_print(binary, args, env, json_errors, on_stdout) -> int:
+    """Run BINARY and print its output here; JSON_ERRORS, ON_STDOUT as in run_cli."""
+    run = cli.run_captured if json_errors else cli.run_stdout
+    result = run(binary, args, env=env)
+    stdout = result.stdout
+    if on_stdout is not None and result.returncode == 0:
+        stdout = on_stdout(stdout)
+    sys.stdout.write(stdout)
+    sys.stderr.write(result.stderr or "")
+    if json_errors and result.returncode != 0 and not result.stdout.strip():
+        build = json_errors if callable(json_errors) else json_error
+        print(json.dumps(build(result.stderr)))
+    return result.returncode
+
+
 def run_cli(
     args, extra_env=None, env=None, choose=None, json_errors=False, on_stdout=None
 ) -> int:
@@ -153,17 +168,7 @@ def run_cli(
         child_env = {**env, **extra_env} if extra_env else env
         if not json_errors and on_stdout is None:
             return cli.run(binary, list(args), env=child_env)
-        run = cli.run_captured if json_errors else cli.run_stdout
-        result = run(binary, list(args), env=child_env)
-        stdout = result.stdout
-        if on_stdout is not None and result.returncode == 0:
-            stdout = on_stdout(stdout)
-        sys.stdout.write(stdout)
-        sys.stderr.write(result.stderr or "")
-        if json_errors and result.returncode != 0 and not result.stdout.strip():
-            build = json_errors if callable(json_errors) else json_error
-            print(json.dumps(build(result.stderr)))
-        return result.returncode
+        return run_and_print(binary, list(args), child_env, json_errors, on_stdout)
     except Unsupported as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
