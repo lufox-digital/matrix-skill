@@ -1,0 +1,1 @@
+- `matrix-unreacted.py`: lists the webhook messages of one or more rooms that carry no reaction of this account. `--days` sets the window, `--match` keeps the messages whose text fits. It reads only, and names every room or part of the window that it could not read.

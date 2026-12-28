@@ -57,6 +57,7 @@ set +H && uv run $C/matrix-edit-e2ee.py ROOM '$eventId' "new text"
 uv run $C/matrix-react.py ROOM '$eventId' "✅"
 uv run $C/matrix-react.py ROOM '$eventId' "✅" --replace "▶️" "🩹" "❌"   # status swap; --remove takes one back, --list shows own, --list --all-senders everyone's
 uv run $C/matrix-redact.py ROOM '$eventId' --reason "reason"
+uv run $C/matrix-unreacted.py ROOM --days 2 --match '(?i)fail'   # webhook messages without an own reaction, read only
 
 # Rooms / aliases
 uv run $C/matrix-rooms.py [--search ops]; uv run $C/matrix-resolve.py "#room:server"
