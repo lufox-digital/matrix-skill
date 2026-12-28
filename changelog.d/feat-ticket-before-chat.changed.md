@@ -1,1 +1,0 @@
-- `matrix-send-e2ee.py`, `matrix-send.py`, `matrix-edit-e2ee.py` and `matrix-edit.py` refuse `--no-prefix` (exit 2) when `bot_prefix` is configured and the text neither begins nor ends with it. A bot command such as `!hookshot webhook x` still goes out without the prefix. With `--formatted-body-file`, the same holds for the text in the HTML, and the file must be a regular file.
