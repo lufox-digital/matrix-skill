@@ -15,6 +15,8 @@ store is read and nothing is downloaded or contacted.
 
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -1079,6 +1081,13 @@ class RoomLookupTests(WrapperTestCase):
         # Without the lookup's own `rooms --json`: the commands it chose rooms for.
         return [c for c in super().calls() if c["argv"] != LOOKUP]
 
+    def test_the_answer_hint_names_the_room_that_was_found(self):
+        result = self.run_script(
+            "matrix-send-e2ee.py", "ops", "hi", "--mention", "@a:e"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(" --limit 5 -- '!a:e' ", result.stderr)
+
     def test_ctrl_c_during_the_lookup_exits_130_quietly(self):
         result = self.run_script(
             "matrix-send-e2ee.py", "ops", "hi", FAKE_ROOMS_RC="130"
@@ -1324,6 +1333,72 @@ class NoSessionTests(WrapperTestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stderr, "Error: Alias must start with #\n")
         self.assertEqual(self.calls(), [])
+
+
+class AnswerHintTests(WrapperTestCase):
+    """After a message to a person, stderr names the command for the answer."""
+
+    def hint(self, *args, **env):
+        result = self.run_script("matrix-send-e2ee.py", *args, **env)
+        lines = [x for x in result.stderr.splitlines() if x.startswith("next: ")]
+        return result, lines
+
+    def watch(self, *rooms):
+        config = self.root / "config" / "matrix" / "config.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(json.dumps({"watch_rooms": list(rooms)}))
+
+    def printed_command(self, line):
+        """The command in LINE, as the shell reads it, run against the fake CLI."""
+        command = re.sub(r" \(matrix-watch\.py .*\)$", "", line.split(": ", 2)[2])
+        self.log.unlink(missing_ok=True)
+        done = subprocess.run(
+            shlex.split(command),
+            capture_output=True,
+            text=True,
+            env=self.env,
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return self.calls()[-1]["argv"]
+
+    def test_a_watched_room_gets_the_watch_command(self):
+        self.watch("!o:e")
+        _, lines = self.hint("!o:e", "Can you look?", "--mention", "@a:e")
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(self.printed_command(lines[0]), ["watch", "--", "!o:e"])
+
+    def test_another_room_gets_the_read_command(self):
+        self.watch("!other:e")
+        _, lines = self.hint("!o:e", "Can you look?", "--mention", "@a:e")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("watch_rooms", lines[0])
+        argv = self.printed_command(lines[0])
+        self.assertEqual((argv[0], argv[-1]), ("read", "!o:e"))
+
+    def test_a_direct_chat_is_named_by_the_user(self):
+        _, lines = self.hint("--to", "@a:e", "Can you look?")
+        self.assertEqual(len(lines), 1)
+        self.assertIn(" --limit 5 -- @a:e ", lines[0])
+
+    def test_stdout_stays_as_it_was(self):
+        result, lines = self.hint("--to", "@a:e", "Can you look?")
+        self.assertEqual(result.stdout, "Event ID: $fake:example.org\n")
+        self.assertEqual(len(lines), 1)
+
+    def test_no_line_when_no_answer_is_expected_or_nothing_was_sent(self):
+        for args, env in (
+            (["!o:e", "Deployed"], {}),
+            (["!o:e", "Deployed", "--mention-room"], {}),
+            (["!o:e", "x", "--mention", "@a:e", "--notice"], {}),
+            (["!o:e", "x", "--mention", "@a:e", "--quiet"], {}),
+            (["--to", "@a:e", "x"], {"FAKE_CLI_RC": "1"}),
+        ):
+            with self.subTest(args=args):
+                result, lines = self.hint(*args, **env)
+                self.assertEqual(lines, [])
+                self.assertEqual(result.returncode, int(env.get("FAKE_CLI_RC", "0")))
 
 
 if __name__ == "__main__":

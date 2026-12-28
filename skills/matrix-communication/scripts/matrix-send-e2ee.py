@@ -24,6 +24,8 @@ that cannot decrypt, such as a matrix-hookshot bridge without encryption.
 --formatted-body-file FILE sends the HTML in FILE unchanged as formatted_body,
 encrypted like every message; MESSAGE is then the plain text that notifications
 and clients without HTML show, and is not read as Markdown.
+After a message to a person (--to or --mention), one line on stderr names the
+command that shows the answer; not with --notice or --quiet.
 --debug is accepted and ignored.
 """
 
@@ -37,11 +39,12 @@ from _lib.rooms import normalize_room_input
 from _lib.utils import clean_message
 from _lib.wrapper import (
     Unsupported,
+    answer_hint,
     check_no_prefix,
-    exit_with,
     parse_intermixed,
     refuse,
     room_chooser,
+    run_cli,
 )
 
 
@@ -168,9 +171,20 @@ def main(argv=None) -> None:
     except Unsupported as exc:
         refuse(str(exc), args.json)
     choose = None
+    target = [args.to]
     if args.room is not None:
-        choose = room_chooser(cli_args[cli_args.index("--") - 1], write=True)
-    exit_with(cli_args, extra_env, choose=choose, json_errors=args.json)
+        put_room = room_chooser(cli_args[cli_args.index("--") - 1], write=True)
+
+        def choose(cli, env):
+            cli = put_room(cli, env)
+            target[0] = cli[cli.index("--") - 1]
+            return cli
+
+    sys.stdout.flush()
+    code = run_cli(cli_args, extra_env, choose=choose, json_errors=args.json)
+    if code == 0 and (args.to or args.mention) and not (args.notice or args.quiet):
+        print(answer_hint(target[0]), file=sys.stderr)
+    sys.exit(code)
 
 
 if __name__ == "__main__":

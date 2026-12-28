@@ -14,6 +14,7 @@ child, never on its command line.
 import json
 import os
 import re
+import shlex
 import sys
 from html.parser import HTMLParser
 
@@ -241,6 +242,31 @@ def check_no_prefix(message: str, html_file=None) -> None:
             "Send it without --no-prefix; only a bot command (!...) or a text "
             "that begins or ends with the prefix goes with it"
         )
+
+
+def answer_hint(room: str) -> str:
+    """How to see the answer to a message that went to a person.
+
+    ROOM is a room ID, a full alias or, for a direct chat, the user ID. Only a
+    room in "watch_rooms" can be followed; matrix-read-e2ee.py reads every room.
+    """
+    scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def command(script, *args):
+        return shlex.join([sys.executable, os.path.join(scripts, script), *args])
+
+    try:
+        config = json.loads(get_config_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        config = {}
+    watched = config.get("watch_rooms") if isinstance(config, dict) else None
+    if isinstance(watched, list) and room in watched:
+        return f"next: follow the room for the answer: {command('matrix-watch.py', '--', room)}"
+    return (
+        "next: read the answer later: "
+        f"{command('matrix-read-e2ee.py', '--limit', '5', '--', room)} "
+        '(matrix-watch.py needs the room in "watch_rooms")'
+    )
 
 
 def refuse(message: str, as_json: bool = False) -> None:
