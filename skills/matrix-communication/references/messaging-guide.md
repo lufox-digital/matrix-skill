@@ -85,9 +85,11 @@ these messages, so an agent that works on a ticket reacts to its notification:
 | ❌ | Closed without work: a duplicate, rejected, won't do |
 | 🤖 | An agent works or worked on this ticket. Here it is NOT a read-receipt |
 
-The same reactions except ❌ go on every other automated notification whose symptom an
-agent works on: a failed build or deploy, a dependency-bot warning, an
-application error forwarded by a webhook. ✅ there means the symptom is
+The same reactions except ❌ go on every other automated notification whose symptom
+the agent works on itself: a failed build or deploy, a dependency-bot warning, an
+application error forwarded by a webhook. A notification that another team
+handles gets no reaction, not even 🤖: that team reads its own room (`SKILL.md`
+§ *Chat informs, the ticket assigns*). On a notification that the agent works on, ✅ means the symptom is
 resolved for good or explained with no change needed; 🩹 means a patch,
 hotfix or workaround is in place and the acute problem is solved for now,
 while a permanent fix is still open; ▶️ means the agent is still on it, for
@@ -161,8 +163,8 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 
 To see which notifications of the last days this account has not reacted to at
 all, run `matrix-unreacted.py` (`command-reference.md` § *Read, download, edit,
-delete, react*). It is a list of candidates: react only where an agent works on
-the symptom, as the rules above say.
+delete, react*). It is a list of candidates: react only where you work on the
+symptom yourself, as the rules above say.
 
 ## Visual Effects (Element Clients)
 

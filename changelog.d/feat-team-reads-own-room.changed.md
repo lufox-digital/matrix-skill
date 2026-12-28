@@ -1,0 +1,1 @@
+- The skill says that a team reads its own room: what an automatic message there already says is no reason for a message, a ticket or a reaction. The one exception is a fact that the message does not hold and that changes what the team does; it goes into one ticket. Reactions on automated notifications are only for symptoms that the agent works on itself.
