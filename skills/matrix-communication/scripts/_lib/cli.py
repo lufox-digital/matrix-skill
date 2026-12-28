@@ -223,6 +223,22 @@ def run(binary: Path, args: list, env=None) -> int:
         raise CliError(f"cannot run {binary}: {exc}") from exc
 
 
+def run_stdout(binary: Path, args: list, env=None) -> subprocess.CompletedProcess:
+    """Run the binary with stdout captured (stdin and stderr inherited)."""
+    try:
+        return subprocess.run(
+            [str(binary), *args],
+            env=env,
+            stdout=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+    except KeyboardInterrupt:
+        return subprocess.CompletedProcess(args, 130, "", None)
+    except OSError as exc:
+        raise CliError(f"cannot run {binary}: {exc}") from exc
+
+
 def run_captured(binary: Path, args: list, env=None) -> subprocess.CompletedProcess:
     """Run the binary with stdout and stderr captured (stdin inherited)."""
     try:
