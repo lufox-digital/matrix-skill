@@ -151,7 +151,7 @@ def main(argv=None) -> None:
     try:
         cli_args, extra_env = translate(args)
     except Unsupported as exc:
-        refuse(str(exc))
+        refuse(str(exc), args.json)
     exit_with(
         cli_args,
         extra_env,

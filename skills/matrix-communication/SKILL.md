@@ -36,9 +36,9 @@ Send, read and download media in Matrix rooms. **Always use `*-e2ee.py`.**
 
 ## Chat informs, the ticket assigns
 
-**No task by chat.** New work for a person or a team, and a decision they have to make, goes into the tracker first, in the owner's project. The message about it only informs and links that ticket. When your instructions say "tell X to do Y", create the ticket before you write the message. A security matter gets a neutral ticket that names who has the details. Answers, short questions about running work, thanks, reactions and announcements need no ticket.
+**No task by chat.** New work for a person or a team, and a decision they have to make, goes into the tracker first, in the owner's project. The message about it only informs and links that ticket. When your instructions say "tell X to do Y", find the ticket that covers Y, or create it, before you write the message. A security matter gets a neutral ticket that names who has the details. Answers, short questions about running work, thanks, reactions and announcements need no ticket, as long as they assign no work and ask for no decision.
 
-**Every message of yours carries `bot_prefix`**, so that readers see that an agent wrote it. The send and edit scripts add it. They refuse `--no-prefix` unless the text already begins or ends with the prefix or is a bot command (`!hookshot …`).
+**Every message of yours carries `bot_prefix`**, so that readers see that an agent wrote it. Set it in `~/.config/matrix/config.json` (for example `"bot_prefix": "🤖"`); without it, nothing marks your messages. The send and edit scripts add it. They refuse `--no-prefix` unless the text already begins or ends with the prefix or is a bot command (`!hookshot …`).
 
 ## Asking a colleague
 

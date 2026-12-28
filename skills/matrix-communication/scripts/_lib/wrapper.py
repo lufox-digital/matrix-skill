@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
 
 from _lib import cli, cutover, room_lookup
 from _lib.config import get_config_path
@@ -187,6 +188,24 @@ def room_chooser(room: str, write=False):
     return choose
 
 
+class VisibleText(HTMLParser):
+    """The text of an HTML body without tags, attributes and comments."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def visible_text(markup: str) -> str:
+    parser = VisibleText()
+    parser.feed(markup)
+    parser.close()
+    return " ".join(parser.parts)
+
+
 def check_no_prefix(message: str, html_file=None) -> None:
     """Refuse --no-prefix for a text that would go out without bot_prefix.
 
@@ -213,7 +232,7 @@ def check_no_prefix(message: str, html_file=None) -> None:
             )
         try:
             with open(html_file, encoding="utf-8") as handle:
-                texts.append(re.sub(r"<[^>]*>", " ", handle.read()))
+                texts.append(visible_text(handle.read()))
         except (OSError, ValueError):
             pass  # matrix-e2ee-cli reads the file next and names the problem
     if any(not re.search(rf"\A{m}|{m}\Z", text.strip()) for text in texts):
@@ -224,7 +243,9 @@ def check_no_prefix(message: str, html_file=None) -> None:
         )
 
 
-def refuse(message: str) -> None:
+def refuse(message: str, as_json: bool = False) -> None:
+    if as_json:
+        print(json.dumps({"error": message}))
     print(f"Error: {message}", file=sys.stderr)
     sys.exit(2)
 

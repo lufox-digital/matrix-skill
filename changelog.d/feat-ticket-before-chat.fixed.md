@@ -1,0 +1,1 @@
+- The send and edit scripts print the `{"error": …}` object on stdout for each call that they refuse themselves when `--json` is given.

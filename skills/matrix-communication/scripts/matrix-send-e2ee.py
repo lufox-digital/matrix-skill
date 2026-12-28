@@ -166,7 +166,7 @@ def main(argv=None) -> None:
     try:
         cli_args, extra_env = translate(args)
     except Unsupported as exc:
-        refuse(str(exc))
+        refuse(str(exc), args.json)
     choose = None
     if args.room is not None:
         choose = room_chooser(cli_args[cli_args.index("--") - 1], write=True)

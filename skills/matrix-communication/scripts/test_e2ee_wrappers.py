@@ -590,8 +590,26 @@ class TranslationTests(WrapperTestCase):
         args = ["!o:e", "short 🤖", "--no-prefix", "--formatted-body-file", str(body)]
         body.write_text("<b>long</b>")
         self.assertRefused("matrix-send-e2ee.py", args, "bot prefix 🤖")
-        body.write_text("<p><b>long</b> 🤖</p>")
-        self.assertEqual(self.run_script("matrix-send-e2ee.py", *args).returncode, 0)
+        body.write_text('<p title=">🤖">long</p>')
+        self.assertRefused("matrix-send-e2ee.py", args, "bot prefix 🤖")
+        for markup in ("<p><b>long</b> 🤖</p>", "<p>&#x1F916; long</p>"):
+            with self.subTest(markup=markup):
+                body.write_text(markup)
+                result = self.run_script("matrix-send-e2ee.py", *args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_refusal_with_json_prints_an_error_object(self):
+        self.configure_prefix()
+        for script, args in (
+            ("matrix-send-e2ee.py", ["!o:e", "x"]),
+            ("matrix-send.py", ["!o:e", "x"]),
+            ("matrix-edit-e2ee.py", ["!o:e", "$e", "x"]),
+            ("matrix-edit.py", ["!o:e", "$e", "x"]),
+        ):
+            with self.subTest(script=script):
+                result = self.run_script(script, *args, "--no-prefix", "--json")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("bot prefix 🤖", json.loads(result.stdout)["error"])
 
     def test_no_prefix_refuses_a_pipe_that_the_cli_still_has_to_read(self):
         self.configure_prefix()
