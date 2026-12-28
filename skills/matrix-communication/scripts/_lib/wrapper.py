@@ -13,9 +13,12 @@ child, never on its command line.
 
 import json
 import os
+import re
 import sys
+from html.parser import HTMLParser
 
 from _lib import cli, cutover, room_lookup
+from _lib.config import get_config_path
 
 # Commands, and flags before "--", that must not trigger the takeover of the
 # nio device. Only the command (the first argument) and the flags count: a
@@ -185,7 +188,64 @@ def room_chooser(room: str, write=False):
     return choose
 
 
-def refuse(message: str) -> None:
+class VisibleText(HTMLParser):
+    """The text of an HTML body without tags, attributes and comments."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def visible_text(markup: str) -> str:
+    parser = VisibleText()
+    parser.feed(markup)
+    parser.close()
+    return " ".join(parser.parts)
+
+
+def check_no_prefix(message: str, html_file=None) -> None:
+    """Refuse --no-prefix for a text that would go out without bot_prefix.
+
+    bot_prefix tells the readers that a bot wrote the message. Two texts need
+    the flag: a bot command ("!hookshot ..."), which works only at the start of
+    the message, and a text that already begins or ends with the prefix.
+    html_file is what readers see instead of the message.
+    """
+    try:
+        config = json.loads(get_config_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    prefix = config.get("bot_prefix") if isinstance(config, dict) else None
+    marker = prefix.strip() if isinstance(prefix, str) else ""
+    if not marker or re.match(r"\s*![A-Za-z][\w-]*(\s|$)", message):
+        return
+    texts = [message]
+    m = re.escape(marker)
+    if html_file is not None:
+        if os.path.exists(html_file) and not os.path.isfile(html_file):
+            # Reading a pipe here would leave nothing for matrix-e2ee-cli.
+            raise Unsupported(
+                "--no-prefix needs a regular file for --formatted-body-file"
+            )
+        try:
+            with open(html_file, encoding="utf-8") as handle:
+                texts.append(visible_text(handle.read()))
+        except (OSError, ValueError):
+            pass  # matrix-e2ee-cli reads the file next and names the problem
+    if any(not re.search(rf"\A{m}|{m}\Z", text.strip()) for text in texts):
+        raise Unsupported(
+            f"--no-prefix would send this text without the bot prefix {marker}. "
+            "Send it without --no-prefix; only a bot command (!...) or a text "
+            "that begins or ends with the prefix goes with it"
+        )
+
+
+def refuse(message: str, as_json: bool = False) -> None:
+    if as_json:
+        print(json.dumps({"error": message}))
     print(f"Error: {message}", file=sys.stderr)
     sys.exit(2)
 

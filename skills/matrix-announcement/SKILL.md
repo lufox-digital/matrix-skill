@@ -41,6 +41,7 @@ One leading glyph at most. **Never** trailing decoration, multi-emoji ladders, �
 - [ ] Every entity is a link: issue keys (even mid-sentence), versions → release page, MRs/PRs (`project/path!N` / `org/repo#N`), pipelines, commits. Status updates: one item per line, linked key first, blank lines between.
 - [ ] Rules 3–5 applied: list structure, code wrapped, one glyph at most.
 - [ ] Findings headings name the category, not the person.
+- [ ] No task for a named person or team: such work, or a decision they have to make, has its own ticket, and the announcement links it. Upgrade and migration steps for all readers stay in the text.
 - [ ] `body` reads standalone, not stripped HTML.
 - [ ] `m.notice` for unattended automation, `m.text` otherwise; no `@room` unless it is an outage.
 - [ ] Under 3000 chars, or threaded; image card if layout-heavy.

@@ -37,6 +37,7 @@ from _lib.rooms import normalize_room_input
 from _lib.utils import clean_message
 from _lib.wrapper import (
     Unsupported,
+    check_no_prefix,
     exit_with,
     parse_intermixed,
     refuse,
@@ -67,7 +68,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--reply", metavar="EVENT_ID", help="Reply to this event")
     parser.add_argument(
-        "--no-prefix", action="store_true", help="Do not add bot_prefix from config"
+        "--no-prefix",
+        action="store_true",
+        help="Do not add bot_prefix from config: only for a bot command (!...) or a text that begins or ends with the prefix",
     )
     parser.add_argument(
         "--mention",
@@ -118,6 +121,8 @@ def check_options(args) -> None:
         raise Unsupported(
             "--formatted-body-file cannot be combined with --emote or --plaintext"
         )
+    if args.no_prefix:
+        check_no_prefix(clean_message(args.message), args.formatted_body_file)
 
 
 def translate(args):
@@ -161,7 +166,7 @@ def main(argv=None) -> None:
     try:
         cli_args, extra_env = translate(args)
     except Unsupported as exc:
-        refuse(str(exc))
+        refuse(str(exc), args.json)
     choose = None
     if args.room is not None:
         choose = room_chooser(cli_args[cli_args.index("--") - 1], write=True)

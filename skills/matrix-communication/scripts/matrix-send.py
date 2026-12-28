@@ -71,7 +71,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.rooms import normalize_room_input
 from _lib.utils import clean_message
-from _lib.wrapper import Unsupported, exit_with, refuse, room_chooser
+from _lib.wrapper import (
+    Unsupported,
+    check_no_prefix,
+    exit_with,
+    refuse,
+    room_chooser,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -122,6 +128,8 @@ def translate(args):
             "--format text has no equivalent in matrix-e2ee-cli, which always "
             "renders Markdown; send without --format"
         )
+    if args.no_prefix:
+        check_no_prefix(clean_message(args.message))
     cli = ["send"]
     for flag in ("emote", "notice", "no_prefix", "plaintext", "json", "quiet"):
         if getattr(args, flag):
@@ -143,7 +151,7 @@ def main(argv=None) -> None:
     try:
         cli_args, extra_env = translate(args)
     except Unsupported as exc:
-        refuse(str(exc))
+        refuse(str(exc), args.json)
     exit_with(
         cli_args,
         extra_env,
