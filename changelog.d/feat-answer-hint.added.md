@@ -1,0 +1,1 @@
+- `matrix-send-e2ee.py`: after a message to a person (`--to` or `--mention`), one line on stderr names the command that shows the answer. It is `matrix-watch.py` for a room in `watch_rooms` and `matrix-read-e2ee.py` for every other room. There is no line with `--notice` or `--quiet`.
