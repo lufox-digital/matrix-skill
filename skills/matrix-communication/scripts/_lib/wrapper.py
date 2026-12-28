@@ -281,7 +281,8 @@ def answer_hint(room: str, alias=None) -> str:
     watched = config.get("watch_rooms") if isinstance(config, dict) else None
     for name in (room, alias):
         if name and isinstance(watched, list) and name in watched:
-            return f"next: follow the room for the answer: {command('matrix-watch.py', '--', name)}"
+            # ROOM, not the entry: the daemon keeps one alias for each room.
+            return f"next: follow the room for the answer: {command('matrix-watch.py', '--', room)}"
     return (
         "next: read the answer later: "
         f"{command('matrix-read-e2ee.py', '--limit', '5', '--', room)} "

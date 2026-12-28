@@ -184,12 +184,11 @@ def direct_chat(text: str, args, found: dict) -> str:
         ids = [sent["event_id"], sent["room_id"]]
     except (ValueError, KeyError, TypeError):
         return text
-    if not all(isinstance(value, str) for value in ids):
+    # The server chooses both IDs, and they go to the terminal.
+    if not all(isinstance(value, str) and value.isprintable() for value in ids):
         return text
-    # dumps escapes control characters that a hostile server can put in.
-    event, room = (json.dumps(value)[1:-1] for value in ids)
-    found["room_id"] = room
-    return text if args.json else f"Message sent to {args.to}\nEvent ID: {event}\n"
+    found["room_id"] = ids[1]
+    return text if args.json else f"Message sent to {args.to}\nEvent ID: {ids[0]}\n"
 
 
 def main(argv=None) -> None:

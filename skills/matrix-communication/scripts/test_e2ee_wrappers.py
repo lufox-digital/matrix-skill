@@ -42,11 +42,15 @@ if sys.argv[1:2] == ["migrate-nio"] and os.environ.get("FAKE_MIGRATE_SESSION"):
     os.makedirs(os.path.dirname(session), exist_ok=True)
     with open(session, "w") as handle:
         handle.write("{{}}")
+to_json = sys.argv[1:3] == ["send", "--to"] and "--json" in sys.argv[: sys.argv.index("--")]
 if os.environ.get("FAKE_CLI_STDERR"):
     sys.stderr.write(os.environ["FAKE_CLI_STDERR"])
-elif sys.argv[1:3] == ["send", "--to"] and "--json" in sys.argv[: sys.argv.index("--")]:
+    to_json = to_json and "FAKE_CLI_RC" not in os.environ
+if to_json:
     print(os.environ.get("FAKE_SENT", json.dumps({{
         "event_id": "$fake:example.org", "room_id": "!dm:e", "encrypted": True}})))
+elif os.environ.get("FAKE_CLI_STDERR"):
+    pass
 else:
     print("Event ID: $fake:example.org" if sys.argv[1:2] != ["migrate-nio"] else "Migrated device DEV")
 sys.exit(int(os.environ.get("FAKE_CLI_RC", "0")))
@@ -1095,8 +1099,11 @@ class RoomLookupTests(WrapperTestCase):
         config = self.root / "config" / "matrix" / "config.json"
         config.parent.mkdir(parents=True)
         for entry, room, script, named in (
-            ("#ops:e", "ops", "matrix-watch.py", "'#ops:e'"),
-            ("#ops:e", "Operations", "matrix-watch.py", "'#ops:e'"),
+            # The command names the room ID: of two aliases of one room in
+            # "watch_rooms", the daemon keeps the last one only.
+            ("#ops:e", "ops", "matrix-watch.py", "'!a:e'"),
+            ("#ops:e", "Operations", "matrix-watch.py", "'!a:e'"),
+            ("#ops:e", "#ops:e", "matrix-watch.py", "'#ops:e'"),
             ("!a:e", "ops", "matrix-watch.py", "'!a:e'"),
             # The daemon takes a name in "watch_rooms" as a room ID: no log.
             ("test", "test", "matrix-read-e2ee.py", "'!t:e'"),
@@ -1419,12 +1426,25 @@ class AnswerHintTests(WrapperTestCase):
                 self.assertEqual(result.stdout, sent + "\n")
                 self.assertIn(" --limit 5 -- @a:e ", lines[0])
 
-    def test_control_characters_of_the_server_are_escaped(self):
-        sent = json.dumps({"event_id": "$x\x1b[2J", "room_id": "!r\x9b:e"})
-        result, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=sent)
-        for text in (result.stdout, lines[0]):
-            self.assertNotRegex(text, r"[\x00-\x09\x0b-\x1f\x7f-\x9f]")
-        self.assertIn("$x", result.stdout)
+    def test_control_characters_of_the_server_stay_off_the_terminal(self):
+        # The CLI escapes them in its JSON, and so does this stand-in.
+        for sent in (
+            {"event_id": "$x\x1b[2J", "room_id": "!r:e"},
+            {"event_id": "$x", "room_id": "!r\x9b:e"},
+        ):
+            with self.subTest(sent=sent):
+                text = json.dumps(sent)
+                result, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=text)
+                self.assertEqual(result.stdout, text + "\n")
+                self.assertIn(" --limit 5 -- @a:e ", lines[0])
+
+    def test_a_room_id_reaches_the_command_unchanged(self):
+        for room in ('!a"b:e', "!r\u00fcm:e", "!back\\slash:e"):
+            with self.subTest(room=room):
+                sent = json.dumps({"event_id": "$x", "room_id": room})
+                self.watch(room)
+                _, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=sent)
+                self.assertEqual(self.printed_command(lines[0]), ["watch", "--", room])
 
     def test_stdout_is_what_the_cli_prints(self):
         result, lines = self.hint("--to", "@a:e", "Can you look?")
@@ -1460,6 +1480,7 @@ class AnswerHintTests(WrapperTestCase):
         result, lines = self.hint("--to", "@a:e", "x", FAKE_CLI_STDERR="warning: w\n")
         self.assertIn("warning: w\n", result.stderr)
         self.assertEqual((result.returncode, len(lines)), (0, 1))
+        self.assertIn(" -- '!dm:e' ", lines[0])
 
     def test_no_line_when_no_answer_is_expected_or_nothing_was_sent(self):
         for args, env in (
