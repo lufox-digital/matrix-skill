@@ -128,8 +128,8 @@ no reaction of this account. It only reads:
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-unreacted.py ROOM [ROOM ...] --days 2 --match '(?i)fail|error' [--json]
 ```
 
-Each line holds time, room, event ID and text, separated by tabs; the last line
-holds the counts. Without `--match` it lists the messages about successes too.
+Each line holds time, room, event ID, sender and text, separated by tabs; the last
+line holds the counts. Without `--match` it lists the messages about successes too.
 Webhook senders are the user IDs that start with `@webhook` or `@_webhook`. Where
 the bridge posts as its bot, pass that user ID: `--sender '^@hookshot:'`. A message
 that this device cannot decrypt is listed whatever `--match` says. Exit status 1

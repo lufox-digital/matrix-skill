@@ -21,7 +21,7 @@ its bot: pass the bot with --sender. --match keeps the messages whose text fits,
 for example the failures. A message that this device cannot decrypt is always
 kept, because its text is unknown.
 
-Prints "TIME<TAB>ROOM<TAB>EVENT_ID<TAB>TEXT" per message without a reaction and
+Prints "TIME<TAB>ROOM<TAB>EVENT_ID<TAB>SENDER<TAB>TEXT" per message without a reaction and
 a line with the counts. With --json: {"checked": N, "unreacted": [...],
 "incomplete": [{"room": ..., "reason": ...}]}.
 
@@ -120,16 +120,20 @@ def read_window(binary, env, room: str, since: float) -> tuple[list, bool]:
     the room has no older message.
     """
     messages: list = []
+    recent: list = []
     for limit in READ_LIMITS:
         seen = len(messages)
         args = ["read", "--limit", str(limit), "--json", "--", room]
         messages, stderr = ask(binary, env, args, list)
         recent = [m for m in messages if m["timestamp"] >= since]
-        if len(recent) < len(messages):
+        # The read is newest first, so its last message is the oldest in the room's
+        # order. The sender's server sets the time: one wrong clock further up
+        # must not end the read.
+        if messages and messages[-1]["timestamp"] < since:
             return recent, True
         if limit != READ_LIMITS[0] and len(messages) == seen:
             return recent, PARTIAL_READ not in stderr
-    return messages, False
+    return recent, False
 
 
 def shown_text(message: dict) -> str:
@@ -186,11 +190,20 @@ def check_room(binary, env, name: str, args, since: float, report: dict) -> None
             )
 
 
+def local_time(timestamp: float) -> str:
+    """TIMESTAMP (milliseconds) as local time. The sender's server sets it, so it
+    can lie outside of what a date can hold."""
+    try:
+        return datetime.fromtimestamp(timestamp / 1000).strftime("%Y-%m-%d %H:%M")
+    except (OverflowError, OSError, ValueError):
+        return "(no valid time)"
+
+
 def show(report: dict) -> None:
     for m in report["unreacted"]:
-        when = datetime.fromtimestamp(m["timestamp"] / 1000).strftime("%Y-%m-%d %H:%M")
         text = m["text"][:TEXT_WIDTH] or "(cannot be decrypted, or has no text)"
-        print(when, m["room"], m["event_id"], text, sep="\t")
+        when = local_time(m["timestamp"])
+        print(when, m["room"], m["event_id"], m["sender"], text, sep="\t")
     print(
         f"{report['checked']} messages checked, "
         f"{len(report['unreacted'])} without a reaction of this account"

@@ -185,6 +185,21 @@ class UnreactedTest(unittest.TestCase):
         limits = [args[args.index("--limit") + 1] for args in self.calls("read")]
         self.assertEqual(limits, ["200", "1000"])
 
+    def test_one_wrong_clock_does_not_end_the_read(self):
+        room = [message(f"$p{i}", 1, sender="@bob:example.org") for i in range(300)]
+        room[50] = message("$forged", 900, sender="@eve:other.example")
+        state = {"rooms": {"!a:e": [*room, message("$deep", 2), message("$old", 30)]}}
+        self.assertEqual(self.ids(self.report(state, "!a:e")), ["$deep"])
+
+    def test_an_impossible_time_does_not_stop_the_list(self):
+        future = message("$future", 1)
+        future["timestamp"] = 10**18
+        room = [future, message("$x", 1), message("$old", 30)]
+        result = self.run_script({"rooms": {"!a:e": room}}, "!a:e")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("(no valid time)\t!a:e\t$future", result.stdout)
+        self.assertIn("\t$x\t", result.stdout)
+
     def test_a_room_younger_than_the_window_is_complete(self):
         report = self.report({"rooms": {"!a:e": [message("$new", 1)]}}, "!a:e")
         self.assertEqual((self.ids(report), report["incomplete"]), (["$new"], []))
@@ -230,7 +245,7 @@ class UnreactedTest(unittest.TestCase):
         result = self.run_script(state, "!a:e")
         self.assertEqual(result.returncode, 0, result.stderr)
         line, summary = result.stdout.splitlines()
-        self.assertIn("\t!a:e\t$x\tbuild failed [31mnow", line)
+        self.assertIn(f"\t!a:e\t$x\t{HOOK}\tbuild failed [31mnow", line)
         self.assertEqual(
             summary, "2 messages checked, 1 without a reaction of this account"
         )
