@@ -1,1 +1,0 @@
-- SKILL.md: a task or a decision for somebody goes into the tracker first, and the chat message only informs and links the ticket. The pre-send checklist of `matrix-announcement` asks for it too.

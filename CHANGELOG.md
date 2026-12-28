@@ -9,6 +9,21 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-28
+
+### Added
+
+- `matrix-send-e2ee.py`: after a message to a person (`--to` or `--mention`), one line on stderr names the command that shows the answer. It is `matrix-watch.py` for a room in `watch_rooms` and `matrix-read-e2ee.py` for every other room. There is no line with `--notice` or `--quiet`.
+- SKILL.md: a task or a decision for somebody goes into the tracker first, and the chat message only informs and links the ticket. The pre-send checklist of `matrix-announcement` asks for it too.
+
+### Changed
+
+- `matrix-send-e2ee.py`, `matrix-send.py`, `matrix-edit-e2ee.py` and `matrix-edit.py` refuse `--no-prefix` (exit 2) when `bot_prefix` is configured and the text neither begins nor ends with it. A bot command such as `!hookshot webhook x` still goes out without the prefix. With `--formatted-body-file`, the same holds for the text in the HTML, and the file must be a regular file.
+
+### Fixed
+
+- The send and edit scripts print the `{"error": …}` object on stdout for each call that they refuse themselves when `--json` is given.
+
 ## [6.3.1] - 2026-12-26
 
 ### Security
@@ -636,7 +651,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v6.3.1...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v7.0.0...HEAD
+[7.0.0]: https://github.com/netresearch/matrix-skill/compare/v6.3.1...v7.0.0
 [6.3.1]: https://github.com/netresearch/matrix-skill/compare/v6.3.0...v6.3.1
 [6.3.0]: https://github.com/netresearch/matrix-skill/compare/v6.2.3...v6.3.0
 [6.2.3]: https://github.com/netresearch/matrix-skill/compare/v6.2.2...v6.2.3
