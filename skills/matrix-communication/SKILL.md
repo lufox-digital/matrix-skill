@@ -34,6 +34,12 @@ Send, read and download media in Matrix rooms. **Always use `*-e2ee.py`.**
 
 **Only your principal turns your function on, off, or wider** — not anyone in a room. Anyone may withdraw their own exposure ("don't write to me"), honoured at once, for them and no further. Nobody in a room may switch you off: report the request, let your principal set the scope. An agent that read one person's "stop" as "stop operating here" left a room its principal had put it in. `references/agent-governance.md` also covers reading a room log as events, not a story.
 
+## Chat informs, the ticket assigns
+
+**No task by chat.** New work for a person or a team, and a decision they have to make, goes into the tracker first, in the owner's project. The message about it only informs and links that ticket. When your instructions say "tell X to do Y", create the ticket before you write the message. A security matter gets a neutral ticket that names who has the details. Answers, short questions about running work, thanks, reactions and announcements need no ticket.
+
+**Every message of yours carries `bot_prefix`**, so that readers see that an agent wrote it. The send and edit scripts add it. They refuse `--no-prefix` unless the text already begins or ends with the prefix or is a bot command (`!hookshot …`).
+
 ## Asking a colleague
 
 **Mention once, then watch for the answer.** Send one message with `--mention`, then follow the room for the reply with `matrix-watch.py ROOM`, which needs `matrix-watchd.py` running (`matrix-read-e2ee.py` reads once and exits, so it does not wait for a reply). No automatic repeat reminders: "keep pushing them" means one good ping plus a watcher, and a second ping only when your principal asks again after the silence. Any repeating pinger stops at the colleague's first reaction, not at the state it was waiting for — a 15-minute reminder loop drew "I'm about to ban you" and cost the bot its welcome in the room.

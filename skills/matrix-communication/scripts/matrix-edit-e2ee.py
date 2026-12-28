@@ -26,7 +26,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.rooms import normalize_room_input
 from _lib.utils import clean_message
-from _lib.wrapper import Unsupported, exit_with, refuse, room_chooser
+from _lib.wrapper import (
+    Unsupported,
+    check_no_prefix,
+    exit_with,
+    refuse,
+    room_chooser,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,7 +43,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("event_id", help="Event ID to edit")
     parser.add_argument("message", help="New message content")
     parser.add_argument(
-        "--no-prefix", action="store_true", help="Do not add bot_prefix"
+        "--no-prefix",
+        action="store_true",
+        help="Do not add bot_prefix from config: only for a bot command (!...) or a text that begins or ends with the prefix",
     )
     parser.add_argument(
         "--trust-unverified-devices",
@@ -53,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def translate(args):
+    if args.no_prefix:
+        check_no_prefix(clean_message(args.message))
     cli = ["edit"]
     for flag in ("no_prefix", "trust_unverified_devices", "json", "quiet"):
         if getattr(args, flag):

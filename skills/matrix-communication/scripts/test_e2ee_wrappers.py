@@ -545,6 +545,62 @@ class TranslationTests(WrapperTestCase):
                     ],
                 )
 
+    def configure_prefix(self, prefix="🤖"):
+        config = self.root / "config" / "matrix" / "config.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(json.dumps({"bot_prefix": prefix}))
+
+    def test_no_prefix_is_refused_for_a_text_without_the_prefix(self):
+        self.configure_prefix()
+        for script, args in (
+            ("matrix-send-e2ee.py", ["!o:e", "Meeting moved to 3pm"]),
+            ("matrix-send.py", ["!o:e", "Meeting moved to 3pm"]),
+            ("matrix-edit-e2ee.py", ["!o:e", "$e", "Meeting moved to 3pm"]),
+            ("matrix-edit.py", ["!o:e", "$e", "Meeting moved to 3pm"]),
+        ):
+            with self.subTest(script=script):
+                self.assertRefused(script, [*args, "--no-prefix"], "bot prefix 🤖")
+        for text in (
+            "! Server is down",
+            "!!! Maintenance starts now",
+            "\\!important: renew the certificate",
+            "Renew it, a 🤖 reaction is enough",
+        ):
+            with self.subTest(text=text):
+                self.assertRefused(
+                    "matrix-send-e2ee.py",
+                    ["!o:e", text, "--no-prefix"],
+                    "bot prefix 🤖",
+                )
+
+    def test_no_prefix_passes_with_the_prefix_in_the_text_or_a_bot_command(self):
+        self.configure_prefix(" 🤖 ")
+        for text in ("Your IT team. 🤖", "🤖 text", "!hookshot webhook x", "!help"):
+            with self.subTest(text=text):
+                self.log.unlink(missing_ok=True)
+                self.assertTranslates(
+                    "matrix-send-e2ee.py",
+                    ["!o:e", text, "--no-prefix"],
+                    ["send", "--no-prefix", "!o:e", "--", text],
+                )
+
+    def test_no_prefix_reads_the_html_that_the_readers_see(self):
+        self.configure_prefix()
+        body = self.root / "body.html"
+        args = ["!o:e", "short 🤖", "--no-prefix", "--formatted-body-file", str(body)]
+        body.write_text("<b>long</b>")
+        self.assertRefused("matrix-send-e2ee.py", args, "bot prefix 🤖")
+        body.write_text("<p><b>long</b> 🤖</p>")
+        self.assertEqual(self.run_script("matrix-send-e2ee.py", *args).returncode, 0)
+
+    def test_no_prefix_refuses_a_pipe_that_the_cli_still_has_to_read(self):
+        self.configure_prefix()
+        self.assertRefused(
+            "matrix-send-e2ee.py",
+            ["!o:e", "x 🤖", "--no-prefix", "--formatted-body-file", os.devnull],
+            "regular file",
+        )
+
     def test_send_plaintext_with_trust_unverified_devices_is_refused(self):
         # The CLI refuses the pair (exit 2); the wrapper refuses it first, as
         # it does --emote with --notice.

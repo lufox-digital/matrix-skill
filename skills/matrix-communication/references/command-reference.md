@@ -255,7 +255,7 @@ fails the doctor (exit 1, also with `--json`), because every script needs it;
 | `homeserver` | required |
 | `user_id` | required |
 | `watch_rooms` | rooms `matrix-watchd.py` logs |
-| `bot_prefix` | message prefix |
+| `bot_prefix` | text in front of every message, the sign that a bot wrote it. With it set, `--no-prefix` is refused (exit 2) unless the message, and the text in the HTML of `--formatted-body-file`, already begin or end with it, or the message is a bot command such as `!hookshot webhook x` |
 
 No script reads `access_token`, `access_token_file` or `MATRIX_ACCESS_TOKEN`:
 every script logs in with the matrix-e2ee-cli session (`session.json`), the
