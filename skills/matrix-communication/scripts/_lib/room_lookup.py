@@ -63,8 +63,8 @@ def _listed(rooms) -> str:
     )
 
 
-def choose(room: str, term: str, rooms: list, write: bool) -> str:
-    """The room ID TERM names among ROOMS, in the order of version 4."""
+def choose(room: str, term: str, rooms: list, write: bool) -> dict:
+    """The room TERM names among ROOMS, in the order of version 4."""
     lowered = term.lower()
     for tier, matches in (
         (
@@ -74,7 +74,7 @@ def choose(room: str, term: str, rooms: list, write: bool) -> str:
         ("name", [r for r in rooms if room_matches(r, lowered, exact=True)]),
     ):
         if len(matches) == 1:
-            return matches[0]["room_id"]
+            return matches[0]
         if len(matches) > 1:
             raise RoomLookupError(
                 f"{room!r} matches several rooms by {tier}: {_listed(matches)}; pass "
@@ -92,7 +92,7 @@ def choose(room: str, term: str, rooms: list, write: bool) -> str:
             "writes needs the exact name, the room ID or the full alias"
         )
     if partial:
-        return partial[0]["room_id"]
+        return partial[0]
     raise RoomLookupError(
         f"no joined room matches {room!r}; matrix-rooms.py lists them"
     )
@@ -137,7 +137,15 @@ def cli_rooms(env) -> list:
 
 
 def resolve(room: str, env, lister=cli_rooms, write=False) -> str:
-    """The room ID the old scripts chose for ROOM; ROOM itself when it is exact.
+    """The room ID the old scripts chose for ROOM; ROOM itself when it is exact."""
+    return find(room, env, lister, write)["room_id"]
+
+
+def find(room: str, env, lister=cli_rooms, write=False) -> dict:
+    """The room the old scripts chose for ROOM, as ``rooms --json`` lists it.
+
+    An exact ROOM (a room ID or a full alias) is not looked up: the result then
+    holds ROOM as the only key, "room_id".
 
     Without a session there is nothing to look up with: a shorthand is
     refused then, because passed on, the CLI would pick by display name
@@ -148,7 +156,7 @@ def resolve(room: str, env, lister=cli_rooms, write=False) -> str:
     let such a name decide where a message goes.
     """
     if not is_shorthand(room):
-        return room
+        return {"room_id": room}
     # matrix-send-e2ee.py and friends looked "#ops" up as the name "ops".
     term = room.removeprefix("#")
     try:

@@ -127,7 +127,24 @@ def take_over(binary, env) -> None:
         ) from exc
 
 
-def run_cli(args, extra_env=None, env=None, choose=None, json_errors=False) -> int:
+def run_and_print(binary, args, env, json_errors, on_stdout) -> int:
+    """Run BINARY and print its output here; JSON_ERRORS, ON_STDOUT as in run_cli."""
+    run = cli.run_captured if json_errors else cli.run_stdout
+    result = run(binary, args, env=env)
+    stdout = result.stdout
+    if on_stdout is not None and result.returncode == 0:
+        stdout = on_stdout(stdout)
+    sys.stdout.write(stdout)
+    sys.stderr.write(result.stderr or "")
+    if json_errors and result.returncode != 0 and not result.stdout.strip():
+        build = json_errors if callable(json_errors) else json_error
+        print(json.dumps(build(result.stderr)))
+    return result.returncode
+
+
+def run_cli(
+    args, extra_env=None, env=None, choose=None, json_errors=False, on_stdout=None
+) -> int:
     """Run matrix-e2ee-cli ARGS; its exit code (1 when it could not start).
 
     CHOOSE, when given, gets ARGS and the environment after the takeover and
@@ -135,6 +152,8 @@ def run_cli(args, extra_env=None, env=None, choose=None, json_errors=False) -> i
     takeover creates (a session). With JSON_ERRORS, a failure that printed
     nothing on stdout prints the old scripts' {"error": ...} object there;
     JSON_ERRORS may be a function that builds that object from the stderr.
+    ON_STDOUT gets the stdout of a command that succeeded and returns the text
+    to print in its place.
     """
     env = dict(os.environ if env is None else env)
     try:
@@ -147,15 +166,9 @@ def run_cli(args, extra_env=None, env=None, choose=None, json_errors=False) -> i
         if choose is not None:
             args = choose(list(args), env)
         child_env = {**env, **extra_env} if extra_env else env
-        if not json_errors:
+        if not json_errors and on_stdout is None:
             return cli.run(binary, list(args), env=child_env)
-        result = cli.run_captured(binary, list(args), env=child_env)
-        sys.stdout.write(result.stdout)
-        sys.stderr.write(result.stderr)
-        if result.returncode != 0 and not result.stdout.strip():
-            build = json_errors if callable(json_errors) else json_error
-            print(json.dumps(build(result.stderr)))
-        return result.returncode
+        return run_and_print(binary, list(args), child_env, json_errors, on_stdout)
     except Unsupported as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
@@ -173,15 +186,19 @@ def exit_with(args, extra_env=None, choose=None, json_errors=False) -> None:
     sys.exit(run_cli(args, extra_env, choose=choose, json_errors=json_errors))
 
 
-def room_chooser(room: str, write=False):
+def room_chooser(room: str, write=False, found=None):
     """A CHOOSE for run_cli that puts the room the old scripts chose in place.
 
     ROOM stands right after "--", except for send, whose optional ROOM stands
-    right before it.
+    right before it. The dict FOUND, when given, gets the room as
+    room_lookup.find returns it.
     """
 
     def choose(args, env):
-        resolved = room_lookup.resolve(room, env, write=write)
+        match = room_lookup.find(room, env, write=write)
+        if found is not None:
+            found.update(match)
+        resolved = match["room_id"]
         separator = args.index("--")
         index = separator - 1 if args[0] == "send" else separator + 1
         if args[0] == "send" and resolved.startswith("-"):
@@ -249,11 +266,13 @@ def check_no_prefix(message: str, html_file=None) -> None:
         )
 
 
-def answer_hint(room: str) -> str:
+def answer_hint(room: str, alias=None) -> str:
     """How to see the answer to a message that went to a person.
 
-    ROOM is a room ID, a full alias or, for a direct chat, the user ID. Only a
-    room in "watch_rooms" can be followed; matrix-read-e2ee.py reads every room.
+    ROOM is a room ID or a full alias, ALIAS the alias of that room when it is
+    known. Only a room in "watch_rooms" can be followed; matrix-read-e2ee.py
+    reads every room. The watch daemon takes an entry of "watch_rooms" as a
+    room ID or a full alias, so a room name there matches no room here either.
     """
     scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -265,12 +284,14 @@ def answer_hint(room: str) -> str:
     except (OSError, ValueError):
         config = {}
     watched = config.get("watch_rooms") if isinstance(config, dict) else None
-    if isinstance(watched, list) and room in watched:
-        return f"next: follow the room for the answer: {command('matrix-watch.py', '--', room)}"
+    for name in (room, alias):
+        if name and isinstance(watched, list) and name in watched:
+            # ROOM, not the entry: the daemon keeps one alias for each room.
+            return f"next: follow the room for the answer: {command('matrix-watch.py', '--', room)}"
     return (
         "next: read the answer later: "
         f"{command('matrix-read-e2ee.py', '--limit', '5', '--', room)} "
-        '(matrix-watch.py needs the room in "watch_rooms")'
+        '(matrix-watch.py needs the room ID or full alias in "watch_rooms")'
     )
 
 

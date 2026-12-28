@@ -42,9 +42,14 @@ if sys.argv[1:2] == ["migrate-nio"] and os.environ.get("FAKE_MIGRATE_SESSION"):
     os.makedirs(os.path.dirname(session), exist_ok=True)
     with open(session, "w") as handle:
         handle.write("{{}}")
+to_json = sys.argv[1:3] == ["send", "--to"] and "--json" in sys.argv[: sys.argv.index("--")]
 if os.environ.get("FAKE_CLI_STDERR"):
     sys.stderr.write(os.environ["FAKE_CLI_STDERR"])
-else:
+    to_json = to_json and "FAKE_CLI_RC" not in os.environ
+if to_json:
+    print(os.environ.get("FAKE_SENT", json.dumps({{
+        "event_id": "$fake:example.org", "room_id": "!dm:e", "encrypted": True}})))
+elif not os.environ.get("FAKE_CLI_STDERR"):
     print("Event ID: $fake:example.org" if sys.argv[1:2] != ["migrate-nio"] else "Migrated device DEV")
 sys.exit(int(os.environ.get("FAKE_CLI_RC", "0")))
 """
@@ -146,7 +151,7 @@ class TranslationTests(WrapperTestCase):
         self.assertTranslates(
             "matrix-send-e2ee.py",
             ["--to", "@jane:e", "-1 is fine", "--emote"],
-            ["send", "--to", "@jane:e", "--emote", "--", "-1 is fine"],
+            ["send", "--to", "@jane:e", "--json", "--emote", "--", "-1 is fine"],
         )
 
     def test_send_takes_a_matrix_to_link(self):
@@ -677,7 +682,7 @@ class TranslationTests(WrapperTestCase):
         self.assertTranslates(
             "matrix-send-e2ee.py",
             ["--to", "@alice:e", "--", "-hello"],
-            ["send", "--to", "@alice:e", "--", "-hello"],
+            ["send", "--to", "@alice:e", "--json", "--", "-hello"],
         )
 
     def test_an_option_cannot_take_an_operand_after_the_separator(self):
@@ -1088,6 +1093,28 @@ class RoomLookupTests(WrapperTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(" --limit 5 -- '!a:e' ", result.stderr)
 
+    def test_the_answer_hint_finds_a_watched_room_by_its_alias(self):
+        config = self.root / "config" / "matrix" / "config.json"
+        config.parent.mkdir(parents=True)
+        for entry, room, script, named in (
+            # The command names the room ID: of two aliases of one room in
+            # "watch_rooms", the daemon keeps the last one only.
+            ("#ops:e", "ops", "matrix-watch.py", "'!a:e'"),
+            ("#ops:e", "Operations", "matrix-watch.py", "'!a:e'"),
+            ("#ops:e", "#ops:e", "matrix-watch.py", "'#ops:e'"),
+            ("!a:e", "ops", "matrix-watch.py", "'!a:e'"),
+            # The daemon takes a name in "watch_rooms" as a room ID: no log.
+            ("test", "test", "matrix-read-e2ee.py", "'!t:e'"),
+            ("ops", "ops", "matrix-read-e2ee.py", "'!a:e'"),
+        ):
+            with self.subTest(entry=entry, room=room):
+                config.write_text(json.dumps({"watch_rooms": [entry]}))
+                result = self.run_script(
+                    "matrix-send-e2ee.py", room, "hi", "--mention", "@a:e"
+                )
+                line = result.stderr.splitlines()[-1]
+                self.assertRegex(line, rf"{re.escape(script)} .*-- {re.escape(named)}")
+
     def test_ctrl_c_during_the_lookup_exits_130_quietly(self):
         result = self.run_script(
             "matrix-send-e2ee.py", "ops", "hi", FAKE_ROOMS_RC="130"
@@ -1377,15 +1404,81 @@ class AnswerHintTests(WrapperTestCase):
         argv = self.printed_command(lines[0])
         self.assertEqual((argv[0], argv[-1]), ("read", "!o:e"))
 
-    def test_a_direct_chat_is_named_by_the_user(self):
-        _, lines = self.hint("--to", "@a:e", "Can you look?")
-        self.assertEqual(len(lines), 1)
-        self.assertIn(" --limit 5 -- @a:e ", lines[0])
+    def test_a_direct_chat_is_named_by_its_room_id(self):
+        # Its room can have a name of its own, and then @a:e finds no room.
+        for flags in ([], ["--json"]):
+            with self.subTest(flags=flags):
+                _, lines = self.hint("--to", "@a:e", "Can you look?", *flags)
+                self.assertEqual(len(lines), 1)
+                self.assertIn(" --limit 5 -- '!dm:e' ", lines[0])
 
-    def test_stdout_stays_as_it_was(self):
+    def test_a_watched_direct_chat_gets_the_watch_command(self):
+        self.watch("!dm:e")
+        _, lines = self.hint("--to", "@a:e", "Can you look?")
+        self.assertEqual(self.printed_command(lines[0]), ["watch", "--", "!dm:e"])
+
+    def test_an_answer_without_a_room_id_names_the_user(self):
+        for sent in ("Event ID: $x", "[]", '{"event_id": "$x", "room_id": 5}'):
+            with self.subTest(sent=sent):
+                result, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=sent)
+                self.assertEqual(result.stdout, sent + "\n")
+                self.assertIn(" --limit 5 -- @a:e ", lines[0])
+
+    def test_control_characters_of_the_server_stay_off_the_terminal(self):
+        # The CLI escapes them in its JSON, and so does this stand-in.
+        for sent in (
+            {"event_id": "$x\x1b[2J", "room_id": "!r:e"},
+            {"event_id": "$x", "room_id": "!r\x9b:e"},
+        ):
+            with self.subTest(sent=sent):
+                text = json.dumps(sent)
+                result, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=text)
+                self.assertEqual(result.stdout, text + "\n")
+                self.assertIn(" --limit 5 -- @a:e ", lines[0])
+
+    def test_a_room_id_reaches_the_command_unchanged(self):
+        for room in ('!a"b:e', "!r\u00fcm:e", "!back\\slash:e"):
+            with self.subTest(room=room):
+                sent = json.dumps({"event_id": "$x", "room_id": room})
+                self.watch(room)
+                _, lines = self.hint("--to", "@a:e", "x", FAKE_SENT=sent)
+                self.assertEqual(self.printed_command(lines[0]), ["watch", "--", room])
+
+    def test_stdout_is_what_the_cli_prints(self):
         result, lines = self.hint("--to", "@a:e", "Can you look?")
-        self.assertEqual(result.stdout, "Event ID: $fake:example.org\n")
+        self.assertEqual(
+            result.stdout, "Message sent to @a:e\nEvent ID: $fake:example.org\n"
+        )
         self.assertEqual(len(lines), 1)
+        result, _ = self.hint("--to", "@a:e", "Can you look?", "--json")
+        self.assertEqual(json.loads(result.stdout)["event_id"], "$fake:example.org")
+        # No line for the answer: the CLI's own output passes through.
+        for flag in ("--quiet", "--notice"):
+            with self.subTest(flag=flag):
+                self.log.unlink(missing_ok=True)
+                result, _ = self.hint("--to", "@a:e", "x", flag)
+                self.assertEqual(result.stdout, "Event ID: $fake:example.org\n")
+                self.assertNotIn("--json", self.calls()[-1]["argv"])
+
+    def test_json_goes_to_the_cli_once(self):
+        # The CLI refuses an option that is given twice.
+        self.hint("--to", "@a:e", "x", "--json")
+        self.assertEqual(self.calls()[-1]["argv"].count("--json"), 1)
+
+    def test_a_failed_send_reports_no_sent_message(self):
+        result, _ = self.hint("--to", "@a:e", "x", FAKE_CLI_RC="1")
+        self.assertNotIn("Message sent", result.stdout)
+        result, lines = self.hint(
+            "--to", "@a:e", "x", FAKE_CLI_RC="1", FAKE_CLI_STDERR="error: no\n"
+        )
+        self.assertEqual((result.returncode, result.stdout, lines), (1, "", []))
+        self.assertEqual(result.stderr, "error: no\n")
+
+    def test_warnings_of_the_cli_stay_on_stderr(self):
+        result, lines = self.hint("--to", "@a:e", "x", FAKE_CLI_STDERR="warning: w\n")
+        self.assertIn("warning: w\n", result.stderr)
+        self.assertEqual((result.returncode, len(lines)), (0, 1))
+        self.assertIn(" -- '!dm:e' ", lines[0])
 
     def test_no_line_when_no_answer_is_expected_or_nothing_was_sent(self):
         for args, env in (

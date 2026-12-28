@@ -1,0 +1,2 @@
+- `matrix-send-e2ee.py`: the line with the command for the answer names the room ID of a direct chat, so the command also works for a direct chat that has a name of its own. With a short name such as `ops` as ROOM, a room that `watch_rooms` holds by its ID or full alias gets the `matrix-watch.py` command. With an ID or a full alias as ROOM, the entry has to be written the same way, and otherwise the line names `matrix-read-e2ee.py`.
+- Documentation: an entry of `watch_rooms` is a room ID or a full alias. The watch daemon logs nothing for a room name.

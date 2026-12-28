@@ -170,7 +170,8 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-watch.py '#room:server'
 ```
 
-Rooms come from `watch_rooms` in the config. Alongside the logs the daemon
+Rooms come from `watch_rooms` in the config, each as a room ID or a full alias
+(a room name logs nothing). Alongside the logs the daemon
 writes an OKF bundle - `index.md` plus one typed page per room - so the mapping
 from slug to room is readable rather than an internal detail.
 

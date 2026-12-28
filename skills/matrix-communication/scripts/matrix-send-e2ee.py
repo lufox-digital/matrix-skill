@@ -30,6 +30,7 @@ command that shows the answer; not with --notice or --quiet.
 """
 
 import argparse
+import json
 import os
 import sys
 
@@ -128,11 +129,19 @@ def check_options(args) -> None:
         check_no_prefix(clean_message(args.message), args.formatted_body_file)
 
 
+def expects_answer(args) -> bool:
+    """Whether the message goes to a person and stderr may name the next step."""
+    return bool(args.to or args.mention) and not (args.notice or args.quiet)
+
+
 def translate(args):
     check_options(args)
     cli = ["send"]
     if args.to:
         cli += ["--to", args.to]
+        if expects_answer(args) and not args.json:
+            # Only the JSON output names the room of the direct chat.
+            cli.append("--json")
     for flag in (
         "emote",
         "notice",
@@ -164,26 +173,46 @@ def translate(args):
     return cli, None
 
 
+def direct_chat(text: str, args, found: dict) -> str:
+    """Put the room of a sent --to message into FOUND; the text for stdout.
+
+    TEXT is the CLI's JSON object. Without --json, stdout gets the two lines
+    that the CLI prints then.
+    """
+    try:
+        sent = json.loads(text)
+        ids = [sent["event_id"], sent["room_id"]]
+    except (ValueError, KeyError, TypeError):
+        return text
+    # The server chooses both IDs, and they go to the terminal.
+    if not all(isinstance(value, str) and value.isprintable() for value in ids):
+        return text
+    found["room_id"] = ids[1]
+    return text if args.json else f"Message sent to {args.to}\nEvent ID: {ids[0]}\n"
+
+
 def main(argv=None) -> None:
     args = parse_intermixed(build_parser(), argv)
     try:
         cli_args, extra_env = translate(args)
     except Unsupported as exc:
         refuse(str(exc), args.json)
-    choose = None
-    target = [args.to]
+    choose = on_stdout = None
+    found = {"room_id": args.to}
     if args.room is not None:
-        put_room = room_chooser(cli_args[cli_args.index("--") - 1], write=True)
+        room = cli_args[cli_args.index("--") - 1]
+        choose = room_chooser(room, write=True, found=found)
+    elif expects_answer(args):
 
-        def choose(cli, env):
-            cli = put_room(cli, env)
-            target[0] = cli[cli.index("--") - 1]
-            return cli
+        def on_stdout(text):
+            return direct_chat(text, args, found)
 
     sys.stdout.flush()
-    code = run_cli(cli_args, extra_env, choose=choose, json_errors=args.json)
-    if code == 0 and (args.to or args.mention) and not (args.notice or args.quiet):
-        print(answer_hint(target[0]), file=sys.stderr)
+    code = run_cli(
+        cli_args, extra_env, choose=choose, json_errors=args.json, on_stdout=on_stdout
+    )
+    if code == 0 and expects_answer(args):
+        print(answer_hint(found["room_id"], found.get("alias")), file=sys.stderr)
     sys.exit(code)
 
 

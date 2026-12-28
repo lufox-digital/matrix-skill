@@ -11,8 +11,7 @@
 """Follow a watched room's log: what is new since the cursor, then live.
 
 Runs `matrix-e2ee-cli watch`; needs `matrix-watchd.py` and the room in
-"watch_rooms". ROOM is a room ID, or the alias or name as written in
-"watch_rooms".
+"watch_rooms". ROOM is a room ID, or the alias as written in "watch_rooms".
 
 Usage:
     matrix-watch.py ROOM [--cursor NAME] [--no-summary] [--once]
@@ -33,7 +32,7 @@ INTERRUPTED = {130, -2}
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Follow a room's event log")
-    parser.add_argument("room", help='Room ID, or alias or name as in "watch_rooms"')
+    parser.add_argument("room", help='Room ID, or alias as in "watch_rooms"')
     parser.add_argument(
         "--cursor", help="Name this reader's position (default: default)"
     )

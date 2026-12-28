@@ -175,8 +175,7 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 
 The daemon (`matrix-e2ee-cli watch-daemon`) owns the store for its whole run;
 the E2EE send, edit, react and redact of the CLI route through it.
-`matrix-watch.py` takes a room ID, or the alias or name as written in
-`watch_rooms`.
+`matrix-watch.py` takes a room ID, or the alias as written in `watch_rooms`.
 
 ## Rooms and membership
 
@@ -271,7 +270,7 @@ fails the doctor (exit 1, also with `--json`), because every script needs it;
 |---|---|
 | `homeserver` | required |
 | `user_id` | required |
-| `watch_rooms` | rooms `matrix-watchd.py` logs |
+| `watch_rooms` | rooms `matrix-watchd.py` logs, each as a room ID or a full alias (`#ops:example.org`). A room name such as `ops` logs nothing: the daemon takes it as a room ID and gives no error |
 | `bot_prefix` | text in front of every message, the sign that a bot wrote it. With it set, `--no-prefix` is refused (exit 2) unless the message, and the text in the HTML of `--formatted-body-file`, already begin or end with it, or the message is a bot command such as `!hookshot webhook x` |
 
 No script reads `access_token`, `access_token_file` or `MATRIX_ACCESS_TOKEN`:
