@@ -159,6 +159,11 @@ no reaction, so a deeper search is not needed:
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/matrix-read-e2ee.py" ROOM --limit 50 --json
 ```
 
+To see which notifications of the last days this account has not reacted to at
+all, run `matrix-unreacted.py` (`command-reference.md` § *Read, download, edit,
+delete, react*). It is a list of candidates: react only where an agent works on
+the symptom, as the rules above say.
+
 ## Visual Effects (Element Clients)
 
 Include specific emoji to trigger visual effects in Element/SchildiChat:

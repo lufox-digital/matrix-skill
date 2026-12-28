@@ -115,6 +115,18 @@ def json_error(stderr: str) -> dict:
     return payload
 
 
+def take_over(binary, env) -> None:
+    """Take a pending matrix-nio device over before a command opens the store."""
+    try:
+        cutover.migrate_if_pending(binary, env=env)
+    except OSError as exc:
+        # A lock file, the backup or the marker could not be used:
+        # the command stays blocked, with a message instead of a trace.
+        raise cutover.CutoverError(
+            f"the takeover of the matrix-nio device failed: {exc}"
+        ) from exc
+
+
 def run_cli(args, extra_env=None, env=None, choose=None, json_errors=False) -> int:
     """Run matrix-e2ee-cli ARGS; its exit code (1 when it could not start).
 
@@ -131,14 +143,7 @@ def run_cli(args, extra_env=None, env=None, choose=None, json_errors=False) -> i
             return cutover.explicit_migrate(binary, list(args), env=env)
         cutover.settle(env)
         if needs_takeover(args):
-            try:
-                cutover.migrate_if_pending(binary, env=env)
-            except OSError as exc:
-                # A lock file, the backup or the marker could not be used:
-                # the command stays blocked, with a message instead of a trace.
-                raise cutover.CutoverError(
-                    f"the takeover of the matrix-nio device failed: {exc}"
-                ) from exc
+            take_over(binary, env)
         if choose is not None:
             args = choose(list(args), env)
         child_env = {**env, **extra_env} if extra_env else env

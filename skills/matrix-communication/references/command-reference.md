@@ -121,6 +121,22 @@ matrix-e2ee-cli 0.4.1: a `matrix-watchd.py` started from an older version
 ignores the flag, and the command then stops and asks for a daemon restart
 instead of listing only your own reactions.
 
+`matrix-unreacted.py` lists the webhook messages of one or more rooms that carry
+no reaction of this account. It only reads:
+
+```bash
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" ${CLAUDE_SKILL_DIR}/scripts/matrix-unreacted.py ROOM [ROOM ...] --days 2 --match '(?i)fail|error' [--json]
+```
+
+Each line holds time, room, event ID and text, separated by tabs; the last line
+holds the counts. Without `--match` it lists the messages about successes too.
+Webhook senders are the user IDs that start with `@webhook` or `@_webhook`. Where
+the bridge posts as its bot, pass that user ID: `--sender '^@hookshot:'`. A message
+that this device cannot decrypt is listed whatever `--match` says. Exit status 1
+means that a room, a part of the window or a reaction list could not be read; the
+`incomplete:` lines on stderr name it, and the list then proves nothing about
+that part. It makes one request per message, about 1 second each.
+
 `--limit` counts events of the room, reactions and joins included, so fewer
 messages than `N` come back in a complete read too. The read ends at `N` events
 or at the start of the history. When it ends earlier, for example after 30
@@ -242,6 +258,7 @@ fails the doctor (exit 1, also with `--json`), because every script needs it;
 | Edit | `matrix-edit-e2ee.py` | `matrix-edit.py` |
 | Download | `matrix-download-e2ee.py` | — |
 | React | `matrix-react.py` | — |
+| Find webhook messages without an own reaction | `matrix-unreacted.py` | — |
 | Delete | `matrix-redact.py` | — |
 
 `matrix-send.py`, `matrix-read.py` and `matrix-edit.py` run the same matrix-e2ee-cli commands as their `-e2ee` siblings: encrypted in an encrypted room, unencrypted in an unencrypted one. They keep their older options and lack the newer ones (`--to`, `--mention`, `--trust-unverified-devices`, `--formatted-body-file`, `--request-keys`). `matrix-send.py --format text` is refused: the CLI always renders Markdown. `matrix-read.py` prints the messages newest first, in the format of `matrix-read-e2ee.py`.
