@@ -9,6 +9,16 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-12-28
+
+### Added
+
+- `matrix-unreacted.py`: lists the webhook messages of one or more rooms that carry no reaction of this account. `--days` sets the window, `--match` keeps the messages whose text fits. It reads only, and names every room or part of the window that it could not read.
+
+### Changed
+
+- The skill says that a team reads its own room: what an automatic message there already says is no reason for a message, a ticket or a reaction. The one exception is a fact that the message does not hold and that changes what the team does; it goes into one ticket. Reactions on automated notifications are only for symptoms that the agent works on itself.
+
 ## [7.0.0] - 2026-12-28
 
 ### Added
@@ -651,7 +661,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/netresearch/matrix-skill/releases).
 
-[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v7.0.0...HEAD
+[Unreleased]: https://github.com/netresearch/matrix-skill/compare/v7.1.0...HEAD
+[7.1.0]: https://github.com/netresearch/matrix-skill/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/netresearch/matrix-skill/compare/v6.3.1...v7.0.0
 [6.3.1]: https://github.com/netresearch/matrix-skill/compare/v6.3.0...v6.3.1
 [6.3.0]: https://github.com/netresearch/matrix-skill/compare/v6.2.3...v6.3.0
