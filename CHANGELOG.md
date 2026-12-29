@@ -9,6 +9,13 @@ For the canonical narrative version of each release (rewritten after CI publishe
 
 ## [Unreleased]
 
+## [7.1.1] - 2026-12-29
+
+### Fixed
+
+- `matrix-send-e2ee.py`: the line with the command for the answer names the room ID of a direct chat, so the command also works for a direct chat that has a name of its own. With a short name such as `ops` as ROOM, a room that `watch_rooms` holds by its ID or full alias gets the `matrix-watch.py` command. With an ID or a full alias as ROOM, the entry has to be written the same way, and otherwise the line names `matrix-read-e2ee.py`.
+- Documentation: an entry of `watch_rooms` is a room ID or a full alias. The watch daemon logs nothing for a room name.
+
 ## [7.1.0] - 2026-12-28
 
 ### Added
@@ -661,7 +668,8 @@ Added the **`matrix-administration` skill** — Synapse server operations (snaps
 
 Older releases (before this changelog was introduced) are documented on the [releases page](https://github.com/lufox-digital/matrix-skill/releases).
 
-[Unreleased]: https://github.com/lufox-digital/matrix-skill/compare/v7.1.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/matrix-skill/compare/v7.1.1...HEAD
+[7.1.1]: https://github.com/lufox-digital/matrix-skill/compare/v7.1.0...v7.1.1
 [7.1.0]: https://github.com/lufox-digital/matrix-skill/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/lufox-digital/matrix-skill/compare/v6.3.1...v7.0.0
 [6.3.1]: https://github.com/lufox-digital/matrix-skill/compare/v6.3.0...v6.3.1
