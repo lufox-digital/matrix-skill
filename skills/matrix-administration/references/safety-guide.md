@@ -23,9 +23,9 @@ Before any state-changing command:
 - Calls `POST /_synapse/admin/v1/deactivate/{user_id}`.
 - The user **cannot log in again**, all access tokens are revoked, the user is **left from every joined room**.
 - With `--erase`, message bodies are also redacted (GDPR right-to-erasure).
-- Not reversible without a database operation by a homeserver operator.
+- Not reversible: the account can be activated again with a new password, but its rooms, devices and encryption keys stay lost. A lock survives the activation: set `{"locked": false}` too, else Synapse refuses the requests of the user. For an account that only looks unused, [lock it first](synapse-admin-api.md#lock-before-you-deactivate).
 - The script prints the user's profile + joined rooms before and after, and refuses to run non-interactively without `--yes`.
-- **Erasing later works.** An account that is already deactivated can still be erased: the same call with `{"erase": true}` succeeds, and `GET /_synapse/admin/v2/users/{user_id}` then shows `"erased": true` (measured on Synapse 1.165.0). To find the candidates, call `GET /_synapse/admin/v2/users?deactivated=true`: it returns active and deactivated accounts together, so keep only the entries with `"deactivated": true`, and repeat the call with `from=<next_token>` until the response has no `next_token`.
+- **Erasing later works.** An account that is already deactivated can still be erased: the same call with `{"erase": true}` succeeds, and `GET /_synapse/admin/v2/users/{user_id}` then shows `"erased": true` (measured on Synapse 1.165.0). To find the candidates, call `GET /_synapse/admin/v2/users?deactivated=true&locked=true` (without `locked=true` it hides locked accounts): it returns active and deactivated accounts together, so keep only the entries with `"deactivated": true`, and repeat the call with `from=<next_token>` until the response has no `next_token`.
 - Deactivation leaves the account's entry in every room's `m.room.power_levels`. See [Editing power levels](#editing-power-levels) before cleaning those up.
 
 ### `synapse-migrate-room.py`

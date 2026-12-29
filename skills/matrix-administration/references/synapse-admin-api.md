@@ -26,9 +26,39 @@ Upstream docs: <https://element-hq.github.io/synapse/latest/usage/administration
 |----------|---------|-------|
 | `GET /v2/users/{user_id}` | `synapse-deactivate-user.py` | Profile + admin status. |
 | `GET /v2/users/{user_id}/joined_rooms` | `synapse-deactivate-user.py` | Returns `joined_rooms` array. |
-| `POST /v1/deactivate/{user_id}` | `synapse-deactivate-user.py` | Body `{"erase": true}` for GDPR removal of message bodies. |
+| `POST /v1/deactivate/{user_id}` | `synapse-deactivate-user.py` | Body `{"erase": true}` for GDPR removal of message bodies. Cannot be undone completely, see [Lock before you deactivate](#lock-before-you-deactivate). |
+| `PUT /v2/users/{user_id}` with `{"locked": true}` | (ad-hoc lock) | Locks the account; `{"locked": false}` opens it again. **Creates the account when the ID does not exist** (answer 201), so read it first: [Lock before you deactivate](#lock-before-you-deactivate). |
 | `POST /v1/users/{user_id}/login` | (ad-hoc token minting) | Returns `access_token` for that user **without their password**. Empty body `{}` mints a non-expiring token; `{"valid_until_ms": N}` bounds it. Generates **no device** — see below. Cannot be used to log in as yourself. Disabled under Matrix Authentication Service. |
 | `GET /v2/users/{user_id}/devices` | (ad-hoc token diagnosis) | Lists the user's devices. Only device-bound tokens (an ordinary `/login`) appear here; a token minted by the endpoint above never does. |
+
+## Lock before you deactivate
+
+An account that nobody seems to use is locked first and deactivated later. A
+deactivation removes the user from all rooms and deletes the password, the devices
+and the end-to-end encryption keys. A new activation brings none of them back, so a
+wrong guess costs the person their rooms and their old encrypted messages. An ordered
+deactivation, for example of a person who left, needs no lock first.
+
+A lock deletes nothing, but the access tokens of the account stop working at once,
+also for a bot or a pipeline that signed in as this user. `{"locked": false}` ends it.
+The token of an application service still works: Synapse does not check the lock there.
+So for an account that a bridge controls, silence after the lock does not prove that
+nobody uses it. Look at the registration files of the application services first.
+
+1. Read the account with `GET /v2/users/{user_id}`. Go on only when the answer holds
+   the account (`name` is the user ID). Stop at every error, 404 included, because the
+   next step creates an account that does not exist.
+2. `PUT /v2/users/{user_id}` with only `{"locked": true}` in the body.
+3. Read the account again: `locked` must be `true`. When the field is missing, this
+   Synapse does not know the lock.
+4. Note the user ID and the date of the planned deactivation. `GET /v2/users` hides
+   locked accounts. With `locked=true` it returns them **together with all other
+   accounts**, so keep only the entries with `"locked": true`, and repeat the call with
+   `from=<next_token>` until the response has no `next_token`. With Matrix
+   Authentication Service add `guests=false`, else the answer is 400.
+
+Tested with Synapse 1.166.0. Who has to agree to a lock is a rule of your
+organization, not of the endpoint.
 
 ## Statistics
 
