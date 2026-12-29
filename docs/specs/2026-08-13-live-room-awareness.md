@@ -4,7 +4,7 @@
 type: design
 title: Live room awareness for coding agents
 description: A daemon that owns the E2EE store, streams decrypted room events to a JSONL log, and accepts send/react commands over a socket, so an agent can follow a room while it works.
-resource: https://github.com/netresearch/matrix-skill/tree/main/docs/specs/2026-08-13-live-room-awareness.md
+resource: https://github.com/lufox-digital/matrix-skill/tree/main/docs/specs/2026-08-13-live-room-awareness.md
 tags: [matrix, e2ee, daemon, agent-integration, design]
 timestamp: 2026-08-13T00:00:00+02:00
 ---
